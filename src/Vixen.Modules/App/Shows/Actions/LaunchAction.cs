@@ -3,68 +3,163 @@ using NLog;
 
 namespace VixenModules.App.Shows
 {
-	public class LaunchAction: Action
+	public class LaunchAction(ShowItem showItem) : Action(showItem)
 	{
-		private static Logger Logging = LogManager.GetCurrentClassLogger();
-		private Process process;
+		private static readonly Logger Logging = LogManager.GetCurrentClassLogger();
+		private readonly object _lifecycleLock = new();
+		private Process _process;
+		private bool _completed;
+		private bool _starting;
 
-		public LaunchAction(ShowItem showItem)
-			: base(showItem)
-		{
-		}
-
+		/// <summary>
+		/// Starts the configured launch command and completes according to its wait setting.
+		/// </summary>
 		public override void Execute()
 		{
 			base.Execute();
-
-			process = new Process();
-			process.StartInfo.UseShellExecute = false;
-			process.StartInfo.RedirectStandardOutput = true;
-			process.StartInfo.RedirectStandardError = true;
-			process.StartInfo.FileName = ShowItem.Launch_ProgramName;
-			process.StartInfo.Arguments = ShowItem.Launch_CommandLine;
-			process.StartInfo.CreateNoWindow = !ShowItem.Launch_ShowCommandWindow;
-			process.EnableRaisingEvents = true;
-
-			ResultString = string.Empty;
-
-			process.Exited += (sender, eventArgs) =>
+			lock (_lifecycleLock)
 			{
-				ResultString = process.StandardOutput.ReadToEnd();
-				if (ResultString == string.Empty)
-					ResultString = process.StandardError.ReadToEnd();
-				// If we waited until the process was complete to tell return control to the scheduler
-				// tell it (by calling Complete) to continue on with life
-				if (ShowItem.Launch_WaitForExit)
-				{
-					Complete();
-				}
-			};
+				_completed = false;
+				_starting = true;
+				_process = null;
+			}
+
+			Process launchedProcess = new Process();
+			launchedProcess.StartInfo.UseShellExecute = false;
+			launchedProcess.StartInfo.RedirectStandardOutput = true;
+			launchedProcess.StartInfo.RedirectStandardError = true;
+			launchedProcess.StartInfo.FileName = ShowItem.Launch_ProgramName;
+			launchedProcess.StartInfo.Arguments = ShowItem.Launch_CommandLine;
+			launchedProcess.StartInfo.CreateNoWindow = !ShowItem.Launch_ShowCommandWindow;
+			launchedProcess.EnableRaisingEvents = true;
+			ResultString = string.Empty;
 
 			try
 			{
-				process.Start();
+				if (!launchedProcess.Start())
+				{
+					throw new InvalidOperationException("The launch process did not start.");
+				}
+
+				lock (_lifecycleLock)
+				{
+					_process = launchedProcess;
+					_starting = false;
+					Monitor.PulseAll(_lifecycleLock);
+				}
+
+				_ = MonitorProcessAsync(launchedProcess, ShowItem.Launch_WaitForExit);
+				if (!ShowItem.Launch_WaitForExit)
+				{
+					CompleteOnce(launchedProcess);
+				}
 			}
 			catch (Exception e)
 			{
+				launchedProcess.Dispose();
+				lock (_lifecycleLock)
+				{
+					_process = null;
+					_starting = false;
+					Monitor.PulseAll(_lifecycleLock);
+				}
 				Logging.Error(e, "An error occurred during launch event.");
 				ResultString = e.Message;
-				Complete();
-			}
-
-			// If we're not waiting for the exit to return control, signal that this process is coplete
-			if (!ShowItem.Launch_WaitForExit)
-			{
-				Complete();
+				CompleteOnce(null);
 			}
 		}
 
+		private async Task MonitorProcessAsync(Process launchedProcess, bool waitForExit)
+		{
+			try
+			{
+				Task<string> stdoutTask = launchedProcess.StandardOutput.ReadToEndAsync();
+				Task<string> stderrTask = launchedProcess.StandardError.ReadToEndAsync();
+				await launchedProcess.WaitForExitAsync().ConfigureAwait(false);
+				string stdout = await stdoutTask.ConfigureAwait(false);
+				string stderr = await stderrTask.ConfigureAwait(false);
+				lock (_lifecycleLock)
+				{
+					if (ReferenceEquals(_process, launchedProcess))
+					{
+						ResultString = string.IsNullOrEmpty(stdout) ? stderr : stdout;
+						_process = null;
+					}
+				}
+				if (waitForExit)
+				{
+					CompleteOnce(launchedProcess);
+				}
+			}
+			catch (Exception e)
+			{
+				Logging.Error(e, "An error occurred while monitoring launch process.");
+				if (waitForExit)
+				{
+					CompleteOnce(launchedProcess);
+				}
+			}
+			finally
+			{
+				lock (_lifecycleLock)
+				{
+					if (ReferenceEquals(_process, launchedProcess))
+					{
+						_process = null;
+					}
+				}
+				launchedProcess.Dispose();
+			}
+		}
+
+		private void CompleteOnce(Process expectedProcess)
+		{
+			lock (_lifecycleLock)
+			{
+				if (_completed || (expectedProcess != null && _process != null && !ReferenceEquals(_process, expectedProcess)))
+				{
+					return;
+				}
+				_completed = true;
+			}
+			Complete();
+		}
+
+		/// <summary>
+		/// Stops the active launch process, if one started successfully.
+		/// </summary>
 		public override void Stop()
 		{
-			if (process != null && !process.HasExited)
+			Process activeProcess;
+			lock (_lifecycleLock)
 			{
-				process.Kill();
-				base.Stop();
+				while (_starting)
+				{
+					Monitor.Wait(_lifecycleLock);
+				}
+				activeProcess = _process;
+			}
+
+			if (activeProcess == null)
+			{
+				return;
+			}
+
+			try
+			{
+				if (!activeProcess.HasExited)
+				{
+					activeProcess.Kill();
+					CompleteOnce(activeProcess);
+				}
+			}
+			catch (InvalidOperationException)
+			{
+				CompleteOnce(activeProcess);
+			}
+			catch (Exception e)
+			{
+				Logging.Error(e, "An error occurred while stopping launch process.");
 			}
 		}
 	}
