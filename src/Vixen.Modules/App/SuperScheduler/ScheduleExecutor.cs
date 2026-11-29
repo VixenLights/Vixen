@@ -96,7 +96,14 @@ namespace VixenModules.App.SuperScheduler
 
 		private void ProcessTimerInUIThread()
 		{
-			CheckSchedule();
+			if (Enabled)
+			{
+				CheckScheduleInUIThread();
+			}
+		}
+
+		private void RefreshStatus()
+		{
 
 			string stateStr = String.Empty;
 			foreach (ScheduleItem item in Data.Items)
@@ -180,23 +187,30 @@ namespace VixenModules.App.SuperScheduler
 
 		internal void CheckSchedule()
 		{
-			// Were we just enabled?
+			if (Data.IsEnabled || Enabled)
+			{
+				_synchronizationContext.Send(_ => CheckScheduleInUIThread(), null);
+			}
+		}
+
+		private void CheckScheduleInUIThread()
+		{
 			if (Data.IsEnabled && !Enabled)
 			{
-				Enabled = Data.IsEnabled;
+				ManuallyDisabled = false;
 				foreach (ScheduleItem item in Data.Items)
 				{
 					item.State = StateType.Waiting;
 				}
+
+				Enabled = true;
 			}
-			// Were we just disabled?
 			else if (!Data.IsEnabled && Enabled)
 			{
-				Stop(false);
-				Enabled = Data.IsEnabled;
+				StopScheduledShows(false);
+				Enabled = false;
 			}
 
-			// Now, if the schedule executor is enabled, process it!
 			if (Enabled && !ManuallyDisabled)
 			{
 				foreach (ScheduleItem item in Data.Items)
@@ -204,12 +218,25 @@ namespace VixenModules.App.SuperScheduler
 					item.ProcessSchedule();
 				}
 			}
+
+			if (Enabled)
+			{
+				RefreshStatus();
+			}
 		}
 
+		/// <summary>
+		/// Stops scheduled shows and suppresses automatic scheduling until it is explicitly resumed.
+		/// </summary>
+		/// <param name="gracefully"><see langword="true" /> to stop each show at its normal boundary; otherwise, stop it immediately.</param>
 		public void Stop(bool gracefully)
 		{
 			ManuallyDisabled = true;
+			StopScheduledShows(gracefully);
+		}
 
+		private void StopScheduledShows(bool gracefully)
+		{
 			foreach (ScheduleItem item in Data.Items)
 			{
 				if (item.State != StateType.Waiting)
