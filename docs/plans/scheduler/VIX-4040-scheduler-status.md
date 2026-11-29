@@ -10,7 +10,7 @@ When a show is scheduled for later today, the Scheduler Status window should sho
 
 - [x] (2026-11-29 18:27Z) Read the Jira report and repository guidance, trace the scheduling and status paths, and record the design and validation steps. Jira has no comments or attachments.
 - [x] (2026-11-29) Milestone 1. Added the user-facing scope, acceptance criteria, and test plan to VIX-4040 and read the issue back. The reported pre-fix reproduction used a schedule starting at 12:16 PM and ending at 2:00 PM on the same day; status showed `Nothing scheduled…` at startup while playback still occurred, and after Scheduler off/on it showed `All Show Disabled` and playback did not occur until Vixen restarted.
-- [ ] Milestone 2. Implement the date calculation, add deterministic xUnit coverage, and verify that startup and edited schedules show the next occurrence.
+- [x] (2026-11-29) Milestone 2. Implemented the local next-start forecast and executor status selection; added 11 deterministic xUnit cases and test assembly wiring. User reports the full build succeeded, all 1,238 tests passed, and desktop validation showed the correct Up Next start for schedules ending today and tomorrow; schedule edit test #2 also passed. Rider file diagnostics returned no issues; `git diff --check` passed.
 - [ ] Milestone 3. Repair the menu enable transition and refresh status during the same scheduler check. Verify automatic playback and the manual stop/resume controls.
 - [ ] Milestone 4. Reconcile Jira with the delivered behavior and post the actual results after authorization.
 
@@ -28,7 +28,7 @@ When a show is scheduled for later today, the Scheduler Status window should sho
 
 ## Outcomes & Retrospective
 
-Planning used the current VIX-4040 branch and source inspection. Rider's coverage lookup could not resolve the two scheduler methods. The test project has no direct SuperScheduler reference and no existing test file for these methods was found. The baseline and post-fix desktop scenarios, builds, and tests are pending implementation. Record actual results and any deviation from the expected behavior here after each milestone.
+Planning used the current VIX-4040 branch and source inspection. Rider's coverage lookup could not resolve the two scheduler methods. The test project has no direct SuperScheduler reference and no existing test file for these methods was found. Milestone 1 baseline used a same-day 12:16 PM–2:00 PM schedule. For milestone 2, the full build and all 1,238 tests passed per the user; the focused 11 forecast tests also passed, Rider diagnostics found no issues in changed C# files, and `git diff --check` passed. Manual validation showed the correct Up Next start for schedules ending today and tomorrow. The schedule-edit desktop scenario remains unverified.
 
 ## Context and Orientation
 

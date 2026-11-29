@@ -175,82 +175,64 @@ namespace VixenModules.App.SuperScheduler
 		}
 
 		/// <summary>
-		/// Returns true if the item is schedulable in the future.
+		/// Gets the first scheduled start time strictly after the specified local time.
 		/// </summary>
-		/// <param name="nextDateTime">Date and time it should run next</param>
-		/// <returns>true if the item is schedulable in the future</returns>
-		public bool IsSchedulableInFuture(out DateTime nextDateTime)
+		/// <param name="now">The current local date and time.</param>
+		/// <returns>The first eligible scheduled start time, or <see langword="null" /> if none remains.</returns>
+		internal DateTime? GetNextStartDateTime(DateTime now)
 		{
-			// Default to the item NOT running in the future
-			bool isSchedulableInFuture = false;
-
-			// Default the next time to run to the current date/time
-			nextDateTime = DateTime.Now;
-
-			// Save off the current day of week
-			DayOfWeek initialDayOfWeek = nextDateTime.DayOfWeek;
-
-			// Add days until we find one supported
-			while (!DaySupported(nextDateTime.DayOfWeek))
+			var startTimeOfDay = new TimeSpan(_startTime.Hour, _startTime.Minute, _startTime.Second);
+			var date = now.Date < _startDate ? _startDate : now.Date;
+			if (date > _endDate)
 			{
-				// Advance one day
-				nextDateTime = nextDateTime.AddDays(1);
+				return null;
+			}
 
-				// If we have looped around to the day we started on then...
-				if (nextDateTime.DayOfWeek == initialDayOfWeek)
+			if (date.Add(startTimeOfDay) <= now)
+			{
+				if (date == _endDate)
 				{
-					// Indicate the item is not scheduable
-					return false;
+					return null;
 				}
+
+				date = date.AddDays(1);
 			}
 
-			// Make sure the item is still within the schedule window
-			if (_startDate < nextDateTime && _endDate > nextDateTime)
+			for (var day = 0; day < 7; day++)
 			{
-				// Indicate the item is scheduable in the future
-				isSchedulableInFuture = true;	
+				if (DaySupported(date.DayOfWeek))
+				{
+					return date.Add(startTimeOfDay);
+				}
+
+				if (date == _endDate)
+				{
+					break;
+				}
+
+				date = date.AddDays(1);
 			}
 
-			// Return whether the item is schedulable in the future
-			return isSchedulableInFuture;
+			return null;
 		}
 
 		/// <summary>
-		/// Returns the DateTime the item should run next or null if it shouldn't run anymore.
-		/// </summary>		
-		public DateTime? NextStartDateTime
+		/// Determines whether another scheduled start time remains in the future.
+		/// </summary>
+		/// <param name="nextDateTime">When this method returns, contains the next scheduled start time, or the current local time if none remains. This parameter is treated as uninitialized.</param>
+		/// <returns><see langword="true" /> if a future scheduled start exists; otherwise, <see langword="false" />.</returns>
+		public bool IsSchedulableInFuture(out DateTime nextDateTime)
 		{
-			get
-			{			
-				// Default the next time to run to the current date / time
-
-				// Check to see if this item is still scheduable
-				if (!IsSchedulableInFuture(out var dateTime))
-				{
-					// Otherwise return null
-					return null;
-				}
-				
-				// Verify that the start time is in the future
-				if (_startTime.TimeOfDay > dateTime.TimeOfDay)
-				{ 															
-					return new DateTime(
-						dateTime.Year, 
-						dateTime.Month, 
-						dateTime.Day,
-						_startTime.Hour, 
-						_startTime.Minute, 
-						_startTime.Second);					
-				}												
-				else
-				{
-					// Otherwise return null
-					// I don't think the code should ever get here because the show should already be running if the current
-					// time is within the item's window.  Returning null is for defensive purposes.
-					return null;
-				}
-			}
+			var now = DateTime.Now;
+			var next = GetNextStartDateTime(now);
+			nextDateTime = next ?? now;
+			return next.HasValue;
 		}
+
+		/// <summary>
+		/// Gets the first scheduled start time strictly after the current local time.
+		/// </summary>
+		public DateTime? NextStartDateTime => GetNextStartDateTime(DateTime.Now);
 
 		private DateTime InProcessEndTime { get; set; }
 
