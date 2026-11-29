@@ -7,6 +7,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<Compile Remove="Scheduler\obj\**\*.cs" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="Moq" />
 		<PackageReference Include="xunit.v3" />
@@ -32,6 +33,7 @@
 		<ProjectReference Include="..\Vixen.Modules\App\ExportWizard\ExportWizard.csproj" />
 		<ProjectReference Include="..\Vixen.Modules\App\LivePreview\LivePreview.csproj" />
 		<ProjectReference Include="..\Vixen.Modules\App\Marks\Marks.csproj" />
+		<ProjectReference Include="..\Vixen.Modules\App\Shows\Shows.csproj" />
 		<ProjectReference Include="..\Vixen.Modules\Analysis\BeatsAndBars\BeatsAndBars.csproj" />
 		<ProjectReference Include="..\Vixen.Modules\Analysis\QMLibrary\QMLibrary.vcxproj" />
 		<ProjectReference Include="..\Vixen.Modules\OutputFilter\CoarseFineBreakdown\CoarseFineBreakdown.csproj" />
