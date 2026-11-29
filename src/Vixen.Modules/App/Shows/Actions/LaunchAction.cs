@@ -3,18 +3,13 @@ using NLog;
 
 namespace VixenModules.App.Shows
 {
-	public class LaunchAction: Action
+	public class LaunchAction(ShowItem showItem) : Action(showItem)
 	{
 		private static readonly Logger Logging = LogManager.GetCurrentClassLogger();
 		private readonly object _lifecycleLock = new();
-		private Process process;
+		private Process _process;
 		private bool _completed;
 		private bool _starting;
-
-		public LaunchAction(ShowItem showItem)
-			: base(showItem)
-		{
-		}
 
 		/// <summary>
 		/// Starts the configured launch command and completes according to its wait setting.
@@ -26,7 +21,7 @@ namespace VixenModules.App.Shows
 			{
 				_completed = false;
 				_starting = true;
-				process = null;
+				_process = null;
 			}
 
 			Process launchedProcess = new Process();
@@ -48,7 +43,7 @@ namespace VixenModules.App.Shows
 
 				lock (_lifecycleLock)
 				{
-					process = launchedProcess;
+					_process = launchedProcess;
 					_starting = false;
 					Monitor.PulseAll(_lifecycleLock);
 				}
@@ -64,7 +59,7 @@ namespace VixenModules.App.Shows
 				launchedProcess.Dispose();
 				lock (_lifecycleLock)
 				{
-					process = null;
+					_process = null;
 					_starting = false;
 					Monitor.PulseAll(_lifecycleLock);
 				}
@@ -85,10 +80,10 @@ namespace VixenModules.App.Shows
 				string stderr = await stderrTask.ConfigureAwait(false);
 				lock (_lifecycleLock)
 				{
-					if (ReferenceEquals(process, launchedProcess))
+					if (ReferenceEquals(_process, launchedProcess))
 					{
 						ResultString = string.IsNullOrEmpty(stdout) ? stderr : stdout;
-						process = null;
+						_process = null;
 					}
 				}
 				if (waitForExit)
@@ -108,9 +103,9 @@ namespace VixenModules.App.Shows
 			{
 				lock (_lifecycleLock)
 				{
-					if (ReferenceEquals(process, launchedProcess))
+					if (ReferenceEquals(_process, launchedProcess))
 					{
-						process = null;
+						_process = null;
 					}
 				}
 				launchedProcess.Dispose();
@@ -121,13 +116,13 @@ namespace VixenModules.App.Shows
 		{
 			lock (_lifecycleLock)
 			{
-				if (_completed || (expectedProcess != null && process != null && !ReferenceEquals(process, expectedProcess)))
+				if (_completed || (expectedProcess != null && _process != null && !ReferenceEquals(_process, expectedProcess)))
 				{
 					return;
 				}
 				_completed = true;
 			}
-			base.Complete();
+			Complete();
 		}
 
 		/// <summary>
@@ -142,7 +137,7 @@ namespace VixenModules.App.Shows
 				{
 					Monitor.Wait(_lifecycleLock);
 				}
-				activeProcess = process;
+				activeProcess = _process;
 			}
 
 			if (activeProcess == null)
