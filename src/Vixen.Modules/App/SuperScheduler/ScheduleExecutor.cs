@@ -96,7 +96,14 @@ namespace VixenModules.App.SuperScheduler
 
 		private void ProcessTimerInUIThread()
 		{
-			CheckSchedule();
+			if (Enabled)
+			{
+				CheckScheduleInUIThread();
+			}
+		}
+
+		private void RefreshStatus()
+		{
 
 			string stateStr = String.Empty;
 			foreach (ScheduleItem item in Data.Items)
@@ -132,16 +139,16 @@ namespace VixenModules.App.SuperScheduler
 				{
 					if (stateStr == String.Empty)
 					{
-						var item = UpNext();
-						if (item != null)
+						var next = UpNext(DateTime.Now);
+						if (next.Item is { } item && next.Start is { } start)
 						{
 							if (item.Show != null)
 							{
-								stateStr = string.Format("Up Next: {0} on {1}", item.Show.Name, item.NextStartDateTime);
+								stateStr = string.Format("Up Next: {0} on {1}", item.Show.Name, start);
 							}
 							else
 							{
-								stateStr = $"Up Next: Show not selected on {item.NextStartDateTime}";
+								stateStr = $"Up Next: Show not selected on {start}";
 							}
 						}
 						else
@@ -155,13 +162,14 @@ namespace VixenModules.App.SuperScheduler
 			}
 		}
 
-		private ScheduleItem UpNext()
+		private (ScheduleItem? Item, DateTime? Start) UpNext(DateTime now)
 		{
-			return Data.Items.Where(
-				x => x.State == StateType.Waiting && 
-				x.Enabled && 
-				x.NextStartDateTime != null &&
-				x.NextStartDateTime > DateTime.Now).OrderBy(s => s.NextStartDateTime).FirstOrDefault();
+			return Data.Items
+				.Where(item => item.State == StateType.Waiting && item.Enabled)
+				.Select(item => (Item: item, Start: item.GetNextStartDateTime(now)))
+				.Where(candidate => candidate.Start.HasValue)
+				.OrderBy(candidate => candidate.Start)
+				.FirstOrDefault();
 		}
 
 		private void ShowStatusForm(bool show)
@@ -179,23 +187,30 @@ namespace VixenModules.App.SuperScheduler
 
 		internal void CheckSchedule()
 		{
-			// Were we just enabled?
+			if (Data.IsEnabled || Enabled)
+			{
+				_synchronizationContext.Send(_ => CheckScheduleInUIThread(), null);
+			}
+		}
+
+		private void CheckScheduleInUIThread()
+		{
 			if (Data.IsEnabled && !Enabled)
 			{
-				Enabled = Data.IsEnabled;
+				ManuallyDisabled = false;
 				foreach (ScheduleItem item in Data.Items)
 				{
 					item.State = StateType.Waiting;
 				}
+
+				Enabled = true;
 			}
-			// Were we just disabled?
 			else if (!Data.IsEnabled && Enabled)
 			{
-				Stop(false);
-				Enabled = Data.IsEnabled;
+				StopScheduledShows(false);
+				Enabled = false;
 			}
 
-			// Now, if the schedule executor is enabled, process it!
 			if (Enabled && !ManuallyDisabled)
 			{
 				foreach (ScheduleItem item in Data.Items)
@@ -203,12 +218,25 @@ namespace VixenModules.App.SuperScheduler
 					item.ProcessSchedule();
 				}
 			}
+
+			if (Enabled)
+			{
+				RefreshStatus();
+			}
 		}
 
+		/// <summary>
+		/// Stops scheduled shows and suppresses automatic scheduling until it is explicitly resumed.
+		/// </summary>
+		/// <param name="gracefully"><see langword="true" /> to stop each show at its normal boundary; otherwise, stop it immediately.</param>
 		public void Stop(bool gracefully)
 		{
 			ManuallyDisabled = true;
+			StopScheduledShows(gracefully);
+		}
 
+		private void StopScheduledShows(bool gracefully)
+		{
 			foreach (ScheduleItem item in Data.Items)
 			{
 				if (item.State != StateType.Waiting)
