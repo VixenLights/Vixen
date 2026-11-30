@@ -595,11 +595,15 @@ namespace VixenModules.Effect.Wave
 		/// </summary>		
 		private int CalculateWaveSpeed(IWaveform waveform, double intervalPos, bool allowZero)
 		{
-			int speed = (int)Math.Round(ScaleCurveToValue(waveform.Speed.GetValue(intervalPos), MaxWaveVelocity * _speedIncrement, 0));
+			// Get the raw speed from the curve without rounding
+			double rawSpeed = ScaleCurveToValue(waveform.Speed.GetValue(intervalPos), MaxWaveVelocity * _speedIncrement, 0);
 
-			// If the speed is set to zero and not allowed to be zero to ensure
-			// columns of the wave are still generated then...
-			if (speed == 0 && !allowZero)
+			// Get the selected speed as an integer
+			int speed = (int)Math.Round(rawSpeed);
+			
+			// If the speed is set to zero and
+			// (speed not allowed to be zero or the raw Speed Curve is set to non-zero) then...		
+			if (speed == 0 && (!allowZero || rawSpeed != 0.0))
 			{
 				speed = 1;
 			}
