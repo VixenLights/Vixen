@@ -8,8 +8,8 @@ on:
     paths-ignore:
       - '**/.gitignore'
       - '**/README.md'
-      - .github/**
-      - .tgitconfig
+      - '.*'
+      - '.*/**'
       - 'Release Notes.txt'
       - 'qodana.yml'
       - 'CLAUDE.md'
