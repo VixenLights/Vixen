@@ -63,11 +63,10 @@ public sealed class EffectDefaultScrubberTests
 	[Fact]
 	public void Scrub_LeavesLibraryReferencedCurveUntouched()
 	{
-		// Curve.Points materializes library data as a side effect of reading it (see Curve.cs), but
-		// Curve.UpdateLibraryReference() is null-safe when no CurveLibrary module is loaded (as in this
-		// unit test host), so it is safe to read Points here without a running Vixen application.
-		var curve = new Curve(CurveType.Flat100) { LibraryReferenceName = "Some Shared Curve" };
+		// Reading Points can resolve or clear a library reference, depending on the host's library.
+		var curve = new Curve(CurveType.Flat100);
 		var originalPoints = curve.Points.ToArray();
+		curve.LibraryReferenceName = "Some Shared Curve";
 
 		EffectDefaultScrubber.Scrub(curve);
 
