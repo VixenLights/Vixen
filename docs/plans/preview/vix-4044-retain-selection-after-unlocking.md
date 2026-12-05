@@ -12,8 +12,8 @@ This ExecPlan is a living document maintained under `.agents/PLANS.md`. Keep `Pr
 - [x] (2026-12-05 20:50Z) Approved the requirements, synchronized the Jira description for VIX-4044, and verified the saved content.
 - [x] (2026-12-05 21:10Z) Assessed the attempted unit tests and removed the draft from compilation. Use manual regression checks and the existing Preview suite.
 - [x] (2026-12-05 21:15Z) Applied the production change and built the Release x64 test target; the existing Preview suite passed 63 of 63 tests.
-- [ ] Run Rider inspections and validate all four gesture scenarios in Preview Setup; these interactive checks remain unverified.
-- [ ] Reconcile the Jira description and post verified validation results.
+- [x] (2026-12-05 21:30Z) Ran Rider inspections and validated all four gesture scenarios in Preview Setup; all manual checks passed.
+- [x] (2026-12-05 21:30Z) Reconciled the Jira description and posted the verified validation results to VIX-4044.
 
 ## Surprises & Discoveries
 
@@ -33,7 +33,7 @@ This ExecPlan is a living document maintained under `.agents/PLANS.md`. Keep `Pr
 
 ## Outcomes & Retrospective
 
-The Jira requirements are synchronized. The fixture investigation is complete and the unfinished test file is outside the compiled project. The production fix, build, existing Preview test run, and manual checks are pending. The Jira test plan already describes the manual gestures.
+The Jira requirements are synchronized. The fixture investigation is complete and the unfinished test file is outside the compiled project. The production fix, Release x64 test build, existing Preview suite, and all four manual Preview Setup scenarios are complete. The verified results were posted to VIX-4044.
 
 ## Context and Orientation
 
@@ -152,3 +152,5 @@ Keep `VixenModules.Preview.VixenPreview.VixenPreviewControl.Unlock(bool all = fa
 ## Revision Note
 
 2026-12-05 21:10Z. Closed the proposed unit-test milestone after the attempted fixture showed that even one meaningful assertion depends on the live canvas and application state. The manual resize check now supplies direct regression coverage, supported by the existing Preview suite.
+
+2026-12-05 21:30Z. User-confirmed Rider inspections and all four Preview Setup validation scenarios passed. The existing Preview suite passed 63 of 63 tests. Posted the completion results to VIX-4044 in comment 40655.
