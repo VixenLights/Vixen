@@ -82,6 +82,7 @@ namespace VixenModules.Preview.VixenPreview.Shapes
 			Layout();
 		}
 
+		// These getters create and synchronize the cached handles, including after deserialization.
 		[Browsable(false)]
 		public PreviewPoint TopRight
 		{
@@ -111,6 +112,8 @@ namespace VixenModules.Preview.VixenPreview.Shapes
 			}
 		}
 
+		/// <summary>Gets or sets the top-left defining point of the arch.</summary>
+		/// <value>The top-left defining point.</value>
 		[Category("Position"),
 		 DisplayName("Top Left"),
 		 Description("An arch is defined by a 2 points of a rectangle. This is point 1.")]
@@ -130,13 +133,15 @@ namespace VixenModules.Preview.VixenPreview.Shapes
 			{
 				_topLeft.X = value.X;
 				_topLeft.Y = value.Y;
-				_topRight.Y = value.Y;
-				_bottomLeft.X = value.X;
+				_ = TopRight;
+				_ = BottomLeft;
 				PreviewTools.TransformPreviewPoint(this);
 				Layout();
 			}
 		}
 
+		/// <summary>Gets or sets the bottom-right defining point of the arch.</summary>
+		/// <value>The bottom-right defining point.</value>
 		[Category("Position"),
 		 DisplayName("Bottom Right"),
 		 Description("An arch is defined by a 2 points of a rectangle. This is point 2.")]
@@ -156,13 +161,15 @@ namespace VixenModules.Preview.VixenPreview.Shapes
 			{
 				_bottomRight.X = value.X;
 				_bottomRight.Y = value.Y;
-				_topRight.X = value.X;
-				_bottomLeft.Y = value.Y;
+				_ = TopRight;
+				_ = BottomLeft;
 				PreviewTools.TransformPreviewPoint(this);
 				Layout();
 			}
 		}
 
+		/// <summary>Gets or sets the horizontal distance between the defining points.</summary>
+		/// <value>The horizontal distance; setting it moves the right point relative to the left.</value>
 		[Category("Size"),
 		 DisplayName("Width"),
 		 Description("An arch is defined by a 2 points of a rectangle. This is the width of those points.")]
@@ -175,11 +182,13 @@ namespace VixenModules.Preview.VixenPreview.Shapes
 			set
 			{
 				_bottomRight.X = _topLeft.X + value;
-				_topRight.X = _bottomRight.X;
+				_ = TopRight;
 				Layout();
 			}
 		}
 
+		/// <summary>Gets or sets the vertical distance between the defining points.</summary>
+		/// <value>The vertical distance; setting it moves the top point relative to the bottom.</value>
 		[Category("Size"),
 		 DisplayName("Height"),
 		 Description("An arch is defined by a 2 points of a rectangle. This is the height of those points.")]
@@ -192,7 +201,7 @@ namespace VixenModules.Preview.VixenPreview.Shapes
 			set
 			{
 				_topLeft.Y = _bottomRight.Y - value;
-				_topRight.Y = _topLeft.Y;
+				_ = TopRight;
 				Layout();
 			}
 		}
