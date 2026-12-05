@@ -11,7 +11,7 @@ A user opening a saved preview should be able to select two or more arches and c
 - [x] (2026-12-05 01:24Z) Read VIX-4050 and the supplied fatal-log trace, traced the failing statement, and designed the fix and regression checks.
 - [x] (2026-12-05 01:34Z) Milestone 1: updated and verified the Jira acceptance criteria; manual review completed.
 - [x] (2026-12-05 01:39Z) Milestone 2: reproduced the failure, fixed the setters, and passed the automated regression.
-- [ ] Milestone 2 remaining: perform the manual Christmas profile, handle, mixed-selection, and undo/redo checks described below.
+- [x] (2026-12-05) Milestone 2 manual validation: the developer reports that all checks described below passed, with no crashes.
 - [ ] Milestone 3. Reconcile the Jira description and post the observed results when authorized.
 
 ## Surprises & Discoveries
@@ -28,7 +28,7 @@ A user opening a saved preview should be able to select two or more arches and c
 
 ## Outcomes & Retrospective
 
-The regression reproduced four first-edit NullReferenceExceptions before the fix, including Width during Match. After the fix all four cases passed. The full MSBuild test target succeeded before and after the fix, with NU1900 vulnerability lookup warnings; the filtered dotnet test command in Concrete Steps passed 4/4 after failing 4/4 before. Rider get_file_problems reported no errors in either changed C# file. Manual profile and toolbar checks remain pending; no profile validation is claimed. Gortex guards reported no configured rules, and its contract analysis warned of a broad inferred blast radius and historical co-changes in other shapes; those unrelated shapes remain outside this arch-specific fix.
+The regression reproduced four first-edit NullReferenceExceptions before the fix, including Width during Match. After the fix all four cases passed. The full MSBuild test target succeeded before and after the fix, with NU1900 vulnerability lookup warnings; the filtered dotnet test command in Concrete Steps passed 4/4 after failing 4/4 before. Rider get_file_problems reported no errors in either changed C# file. The developer reports completing the full manual validation described in this plan, including the profile and toolbar checks, with no crashes and all features working correctly. Gortex guards reported no configured rules, and its contract analysis warned of a broad inferred blast radius and historical co-changes in other shapes; those unrelated shapes remain outside this arch-specific fix.
 
 ## Context and Orientation
 
@@ -121,4 +121,4 @@ The report and profile are in [VIX-4050](https://vixenlights.atlassian.net/brows
 
 Keep the existing `PreviewArch.Width`, `Height`, `TopLeft`, `BottomRight`, `TopRight`, `BottomLeft`, and `Match(PreviewBaseShape)` signatures and the existing `[DataMember]` fields. The preview module uses the existing .NET data-contract serializer for saved shape data. The regression uses the same serializer plus the repository's existing `Vixen.Tests` xUnit tooling. The production change needs no new project references, dependencies, data fields, or migrations.
 
-Revision 2026-12-05: Recorded the Jira milestone, regression results, implementation, and outstanding manual validation so the remaining acceptance can be resumed accurately.
+Revision 2026-12-05: Recorded the Jira milestone, regression results, implementation, and the developer's successful manual validation.
