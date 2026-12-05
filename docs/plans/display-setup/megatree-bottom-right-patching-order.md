@@ -12,7 +12,7 @@ When someone creates a pixel Megatree with **Bottom Right** as its wiring start,
 - [x] (2026-12-05 01:04Z) Drafted the ExecPlan with a Jira creation milestone and concrete validation cases.
 - [x] (2026-12-04 20:12 CST) Milestone 1. Created Jira bug [VIX-4052](https://vixenlights.atlassian.net/browse/VIX-4052) and linked it as Related to VIX-3482.
 - [x] (2026-12-04 CST) Milestone 2. Captured the baseline, corrected the Bottom Right traversal, and validated patching. Automated regression coverage passed, and manual Display Setup/controller validation confirmed both Bottom Right use cases are correct.
-- [ ] Milestone 3. Update the Jira description as needed and post actual validation results.
+- [x] (2026-12-04 CST) Milestone 3. Updated [VIX-4052](https://vixenlights.atlassian.net/browse/VIX-4052) with the validation outcome and posted the [validation comment](https://vixenlights.atlassian.net/browse/VIX-4052?focusedCommentId=40653). Read-back verified the description, comment, and Related link to VIX-3482.
 
 ## Surprises & Discoveries
 
@@ -28,7 +28,7 @@ When someone creates a pixel Megatree with **Bottom Right** as its wiring start,
 
 ## Outcomes & Retrospective
 
-The traversal problem is established by source comparison. Jira VIX-4052 is recorded and linked to VIX-3482. The pre-fix focused run reproduced the defect: both Bottom Right tests failed with `String 1 Pixel 5` instead of `String 5 Pixel 1`, while the Bottom Left control case passed. The production Bottom Right traversal fix is implemented and covered by three focused tests: both Bottom Right cases pass after the fix, and the Bottom Left control case passes. The user reported that the full solution build succeeds, and the focused Release test-project build also passed. Manual Display Setup/controller validation then confirmed both Bottom Right cases—Zig Zag off and Zig Zag on—produce the correct patching order and controller output mapping.
+The traversal problem is established by source comparison. Jira VIX-4052 is recorded and linked to VIX-3482. The pre-fix focused run reproduced the defect: both Bottom Right tests failed with `String 1 Pixel 5` instead of `String 5 Pixel 1`, while the Bottom Left control case passed. The production Bottom Right traversal fix is implemented and covered by three focused tests: both Bottom Right cases pass after the fix, and the Bottom Left control case passes. The user reported that the full solution build succeeds, and the focused Release test-project build also passed. Manual Display Setup/controller validation then confirmed both Bottom Right cases—Zig Zag off and Zig Zag on—produce the correct patching order and controller output mapping. Milestone 3 updated VIX-4052 with the validation outcome and posted the validation comment; read-back verified the issue description, comment, and Related link to VIX-3482.
 
 ## Context and Orientation
 
@@ -118,7 +118,7 @@ Once a Jira key is recorded, reuse it. If issue creation times out, search for t
 
 ## Artifacts and Notes
 
-Use this plan to retain the Jira key and URL, baseline and corrected first strings, the focused test/build results, the controller patching results, and the final Jira comment link. The historical comparison is VIX-3482 and commit `c9e4764814cf08a902416466b35933f277aae866`. Keep actual results beside the expected sequences; Milestone 2 manual validation confirmed both Bottom Right cases matched the expected sequences and controller mappings.
+Use this plan to retain the Jira key and URL, baseline and corrected first strings, the focused test/build results, the controller patching results, and the final Jira comment link. The historical comparison is VIX-3482 and commit `c9e4764814cf08a902416466b35933f277aae866`. Keep actual results beside the expected sequences; Milestone 2 manual validation confirmed both Bottom Right cases matched the expected sequences and controller mappings. Milestone 3 validation comment: https://vixenlights.atlassian.net/browse/VIX-4052?focusedCommentId=40653.
 
 ## Interfaces and Dependencies
 
