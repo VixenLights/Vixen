@@ -47,6 +47,15 @@ namespace VixenApplication.Setup.ElementTemplates
 			return false;
 		}
 
+		/// <summary>
+		/// Generates the element hierarchy and assigns patching order according to the selected wiring start.
+		/// </summary>
+		/// <remarks>
+		/// The returned hierarchy keeps strings and pixels in their display order; the wiring start determines the
+		/// patching order assigned to the leaf pixels, with Zig Zag applied to the selected traversal.
+		/// </remarks>
+		/// <param name="selectedNodes">The nodes selected as the template insertion context.</param>
+		/// <returns>A task that represents the asynchronous generation operation and contains the generated element nodes.</returns>
 		public async Task<IEnumerable<ElementNode>> GenerateElements(IEnumerable<IElementNode>? selectedNodes = null)
 		{
 			List<ElementNode> result = new List<ElementNode>();
@@ -108,7 +117,7 @@ namespace VixenApplication.Setup.ElementTemplates
 
 			if (_startLocation == StartLocation.BottomRight)
 			{
-				leafNodes = result.First().Children.SelectMany(x => x.GetLeafEnumerator().Reverse());
+				leafNodes = result.First().Children.Reverse().SelectMany(x => x.GetLeafEnumerator());
 			}
 			else if (_startLocation == StartLocation.TopLeft)
 			{
