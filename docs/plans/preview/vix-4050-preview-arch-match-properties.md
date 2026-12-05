@@ -12,7 +12,7 @@ A user opening a saved preview should be able to select two or more arches and c
 - [x] (2026-12-05 01:34Z) Milestone 1: updated and verified the Jira acceptance criteria; manual review completed.
 - [x] (2026-12-05 01:39Z) Milestone 2: reproduced the failure, fixed the setters, and passed the automated regression.
 - [x] (2026-12-05) Milestone 2 manual validation: the developer reports that all checks described below passed, with no crashes.
-- [ ] Milestone 3. Reconcile the Jira description and post the observed results when authorized.
+- [x] (2026-12-05) Milestone 3: verified the Jira description and posted and reread the validation results (comment 40651).
 
 ## Surprises & Discoveries
 
@@ -121,4 +121,4 @@ The report and profile are in [VIX-4050](https://vixenlights.atlassian.net/brows
 
 Keep the existing `PreviewArch.Width`, `Height`, `TopLeft`, `BottomRight`, `TopRight`, `BottomLeft`, and `Match(PreviewBaseShape)` signatures and the existing `[DataMember]` fields. The preview module uses the existing .NET data-contract serializer for saved shape data. The regression uses the same serializer plus the repository's existing `Vixen.Tests` xUnit tooling. The production change needs no new project references, dependencies, data fields, or migrations.
 
-Revision 2026-12-05: Recorded the Jira milestone, regression results, implementation, and the developer's successful manual validation.
+Revision 2026-12-05: Recorded the Jira milestones, regression results, implementation, and the developer's successful manual validation. The existing Jira description remained consistent with the approved scope; comment 40651 records the results.
