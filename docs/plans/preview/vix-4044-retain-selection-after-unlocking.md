@@ -11,7 +11,8 @@ This ExecPlan is a living document maintained under `.agents/PLANS.md`. Keep `Pr
 - [x] (2026-12-05 20:43Z) Read VIX-4044 and the Preview Setup visibility requirements, traced the unlock and selection paths, and designed the fix and regression coverage.
 - [x] (2026-12-05 20:50Z) Approved the requirements, synchronized the Jira description for VIX-4044, and verified the saved content.
 - [x] (2026-12-05 21:10Z) Assessed the attempted unit tests and removed the draft from compilation. Use manual regression checks and the existing Preview suite.
-- [ ] Apply the production change, run Rider inspections and the existing Preview tests, and validate the gestures in Preview Setup.
+- [x] (2026-12-05 21:15Z) Applied the production change and built the Release x64 test target; the existing Preview suite passed 63 of 63 tests.
+- [ ] Run Rider inspections and validate all four gesture scenarios in Preview Setup; these interactive checks remain unverified.
 - [ ] Reconcile the Jira description and post verified validation results.
 
 ## Surprises & Discoveries

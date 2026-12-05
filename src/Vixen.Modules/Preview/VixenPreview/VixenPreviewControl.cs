@@ -2254,6 +2254,10 @@ namespace VixenModules.Preview.VixenPreview
 			}
 		}
 
+		/// <summary>
+		/// Unlocks items while retaining the visible selection.
+		/// </summary>
+		/// <param name="all"><see langword="true"/> to unlock all items; otherwise, <see langword="false"/> to unlock the selection.</param>
 		public void Unlock(bool all = false)
 		{
 			RemoveHiddenDisplayItemsFromSelection();
@@ -2272,35 +2276,43 @@ namespace VixenModules.Preview.VixenPreview
 			}
 			else if (SelectedDisplayItems?.Count > 0)
 			{
-				var action = new PreviewItemsLockUndoAction(this, SelectedDisplayItems);//Start Undo Action.
+				var changedItems = SelectedDisplayItems.Where(item => item.Shape.Locked).ToList();
+				if (changedItems.Count == 0) return;
+
+				var action = new PreviewItemsLockUndoAction(this, changedItems);
 				UndoManager.AddUndoAction(action);
 
-				foreach (DisplayItem displayItem in SelectedDisplayItems)
+				foreach (DisplayItem displayItem in changedItems)
 				{
 					displayItem.Shape.Locked = false;
-					DeSelectSelectedDisplayItem();
 				}
-				SelectedDisplayItems.Clear();
 				OnSelectionChanged?.Invoke(this, EventArgs.Empty);
 				EndUpdate();
 			}
-			else if (_selectedDisplayItem != null)
+			else if (_selectedDisplayItem != null && _selectedDisplayItem.Shape.Locked)
 			{
 				var action = new PreviewItemsLockUndoAction(this, _selectedDisplayItem);//Start Undo Action.
 				UndoManager.AddUndoAction(action);
 
 				_selectedDisplayItem.Shape.Locked = false;
-				DeSelectSelectedDisplayItem();
+				OnSelectionChanged?.Invoke(this, EventArgs.Empty);
 				EndUpdate();
 			}
 		}
 
+		/// <summary>
+		/// Restores or reapplies lock states and removes hidden items from the selection.
+		/// </summary>
+		/// <param name="ChangedPreviewItems">The items with their original lock states.</param>
+		/// <param name="undo"><see langword="true"/> to restore the original states; otherwise, <see langword="false"/> to reapply the change.</param>
 		public void Undo_Lock(List<DisplayItem> ChangedPreviewItems, bool undo = true)
 		{
 			foreach (DisplayItem previewItem in ChangedPreviewItems)
 			{
 				DisplayItems.Find(previewItem.Equals).Shape.Locked = undo ? previewItem.Shape.Locked : !previewItem.Shape.Locked;
 			}
+			RemoveHiddenDisplayItemsFromSelection();
+			OnSelectionChanged?.Invoke(this, EventArgs.Empty);
 			EndUpdate();
 		}
 
