@@ -41,7 +41,9 @@ If the issue description is ambiguous or violates .NET/Catel best practices, you
 ## Architecture Design: [Dynamic Issue ID/Tracker Header]
 - **Detected IDE Environment:** [Specify JetBrains Rider Air with MCP hooks OR Visual Studio manual fallback, plus Gortex if active]
 - **Core Strategy:** Summary of the pattern chosen (cite your active design skills).
-- **Testing Strategy:** Explicitly choose **TDD (Test-First)** or **Post-Implementation Unit Tests** and justify why (e.g., bug reproduction against existing methods or clean service contracts use TDD; legacy tightly-coupled code requiring seam extraction first uses post-implementation tests).
+- **Testing Strategy:** Explicitly choose **TDD (Test-First)**, **Post-Implementation Unit Tests**, or **No Unit Tests (Manual UI Verification Only)** and justify why:
+  - **WinForms UI Exclusion Rule:** NEVER generate unit tests that instantiate, load, show, or shim `System.Windows.Forms` controls (`Form`, `UserControl`, `Control`, message loops, or GDI handles).
+  - For WinForms issues, only schedule unit tests if the target logic is already isolated in a pure C# class/service/helper, OR if the logic can be cleanly extracted into a pure non-UI class/static helper during the implementation milestone without shimming WinForms controls. If the change is strictly WinForms UI layout, event wiring, painting, or control lifecycle code that cannot be tested without instantiating WinForms controls, omit the Unit Test milestone entirely and specify manual UI verification steps in the implementation milestone.
 - **Data Model & Property Contracts:** New fields, configurations, or interfaces required (include exact namespaces, parameter types, and return types so mid- and low-tier models can execute without guessing).
 - **Mathematical / Boundary Logic:** Explicit C# algorithms, edge cases, and wrap-around logic.
 - **Subsystem Component Matrix:** Impacted system files and their execution loop shifts.
@@ -58,10 +60,11 @@ CRITICAL FORMATTING BOUNDARIES FOR DOWNSTREAM EXECUTION:
      - Whenever `plans.md` requires an initial JIRA description/requirements update or a final JIRA validation comment/update, isolate it in its own milestone with copy-paste-ready Markdown/text payloads indented by 4 spaces and exact MCP tool parameters (issue key, fields/comment body) so a fast model can execute it mechanically without re-reading the codebase.
      - Note: JIRA-only milestones do not modify repository files, so skip `git status`/`commit-msg` if no tracked or untracked repository files were changed.
    - **Unit Test Milestones (`Target Model Tier: Low-Reasoning / Fast`):**
-     - Always encapsulate all unit test creation and updates into its own standalone milestone so it can be delegated to a low-reasoning model.
+     - Whenever unit tests are applicable per the Testing Strategy, encapsulate all unit test creation and updates into its own standalone milestone so it can be delegated to a low-reasoning model.
+     - **WinForms & UI Control Guardrail:** Strictly forbid instantiating, subclassing, mocking, or shimming `System.Windows.Forms` controls (`Form`, `UserControl`, `Control`) in unit tests. Only test pure non-UI classes, extracted services/presenters, or pure static/internal logic methods. If no non-UI testable seam exists or is warranted, omit this milestone completely.
      - **Ordering Rule (TDD Default with Legacy Fallback):**
-       - **Default to TDD (Test-First):** Place the Unit Test milestone **before** the production implementation milestone whenever existing seams/interfaces exist, new contracts are well-defined, or a bug can be reproduced with a failing test against existing code first.
-       - **Fallback to Post-Implementation:** Place the Unit Test milestone **after** the production implementation milestone when modifying tightly coupled legacy code (e.g., WinForms/WPF controls or static dependencies) that lacks testable interfaces/seams until refactoring is complete.
+       - **Default to TDD (Test-First):** Place the Unit Test milestone **before** the production implementation milestone whenever existing seams/interfaces exist, new contracts are well-defined, or a bug can be reproduced with a failing test against existing non-UI code first.
+       - **Fallback to Post-Implementation:** Place the Unit Test milestone **after** the production implementation milestone when modifying tightly coupled legacy code (such as WinForms code-behind) where pure logic must first be extracted into a non-UI helper/service class before tests can run without loading WinForms controls.
      - **Mechanical Blueprint Requirement:** Write the Unit Test milestone so a simple model needs zero architectural reasoning:
        - Specify exact test project path, test class name, namespace, required `using` directives, and existing assertion/mocking conventions in that test project.
        - Provide complete, copy-pasteable C# test methods (indented by 4 spaces) covering happy paths, boundary conditions, and edge cases.
@@ -81,12 +84,3 @@ Provide the plan details below using these rules:
   - Concrete Steps: [Exact JIRA MCP call details and copy-paste-ready description payload indented by 4 spaces]
   - Validation and Acceptance: [Confirm JIRA ticket reflects the updated requirements, acceptance criteria, and test plan]
   - STOP BOUNDARY:
-    1. Halt all execution. Do not proceed to the next milestone.
-    2. Pause and wait for explicit user confirmation before advancing.
-- **[ ] Milestone [N]: [Unit Tests (TDD Red Phase) OR Production Implementation — ordered per Rule 3]**
-  - Target Model Tier: [Low-Reasoning / Fast (for Unit Tests) OR Mid-Reasoning (for Production Code)]
-  - Context: [Short orientation paragraph explaining impacted files by full path, plus exact target signatures/conventions if this is a Unit Test milestone]
-  - Plan of Work: [Prose sequence of direct workspace edits. For Unit Test milestones, provide mechanical instructions without touching production code]
-  - Concrete Steps: [Exact code indented by 4 spaces and workspace commands. Show expected transcripts indented 4 spaces]
-  - Validation and Acceptance:
-    - [For TDD Red Phase: confirm tests fail/do not compile strictly due to missing fix/implementation without modifying production files. For Implementation or Post-Implementation Tests: run Rider Test Runner/dotCover and confirm passing behavior]
