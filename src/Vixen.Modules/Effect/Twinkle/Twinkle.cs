@@ -646,23 +646,15 @@ namespace VixenModules.Effect.Twinkle
 		{
 			List<IndividualTwinkleDetails> result = new List<IndividualTwinkleDetails>();
 
-			// the mean interval between individual flickers (used for random generation later)
 			// avoid any divide-by-zeros -- if it was <= 0, cap it to 1% at least
 			double averageCoverage = ((AverageCoverage <= 0) ? 1.0 : AverageCoverage)/100.0;
-			double meanMillisecondsBetweenTwinkles = AveragePulseTime/averageCoverage/2.0;
 			double maxMillisecondsBetweenTwinkles = AveragePulseTime/averageCoverage;
 
 			// the maximum amount of time an individual flicker/twinkle can vary off the average by
 			int maxDurationVariation = (int) ((PulseTimeVariation/100.0)*AveragePulseTime);
 
 			for (TimeSpan current = TimeSpan.Zero; current < TimeSpan;) {
-				// calculate how long until the next flicker, and clamp it (since there's a small chance it's huge)
-				//Replaced the number generator to a version that provides a better distribution around the mean 
-				//to prevent excessive twinkles from being gnerated. JU 
-				//double nextTime = Math.Log(1.0 - _random.NextDouble())*-meanMillisecondsBetweenTwinkles;
-				double nextTime = RandomGenerator.GetExponential(meanMillisecondsBetweenTwinkles);
-				if (nextTime > maxMillisecondsBetweenTwinkles)
-					nextTime = maxMillisecondsBetweenTwinkles;
+				var nextTime = RandomGenerator.GetBoundedTwinkleWaitMilliseconds(maxMillisecondsBetweenTwinkles, RandomGenerator.GetUniform());
 
 				// check if the timespan will be off the end, if so, bail
 				current += TimeSpan.FromMilliseconds(nextTime);

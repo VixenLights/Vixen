@@ -61,6 +61,7 @@
 		<ProjectReference Include="..\Vixen.Modules\Editor\EffectEditor\EffectEditor.csproj" />
 		<ProjectReference Include="..\Vixen.Modules\Preview\VixenPreview\VixenPreview.csproj" />
 		<ProjectReference Include="..\Vixen.Modules\Effect\Pulse\Pulse.csproj" />
+		<ProjectReference Include="..\Vixen.Modules\Effect\Twinkle\Twinkle.csproj" />
 		<ProjectReference Include="..\Vixen.Modules\LayerMixingFilter\ChromaKey\ChromaKey.csproj" />
 		<ProjectReference Include="..\Vixen.Modules\LayerMixingFilter\LumaKey\LumaKey.csproj" />
 		<ProjectReference Include="..\Vixen.Modules\LayerMixingFilter\MaskFill\MaskFill.csproj" />
