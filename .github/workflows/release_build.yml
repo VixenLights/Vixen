@@ -195,6 +195,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  trigger_docs_website_update:
+    name: Vixen Docs Website Rebuild
+    needs:
+      - setup
+      - create_release
+    if: >-
+      needs.setup.result == 'success' &&
+      needs.create_release.result == 'success' &&
+      (needs.setup.outputs.environment == 'Development' || needs.setup.outputs.environment == 'Production')
+    continue-on-error: true
+    runs-on: windows-2025-vs2026
+
+    steps:
+      - name: Trigger Vixen Docs Website Workflow
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
+        run: |
+          gh api repos/vixenlights/web.vixenlights.com/dispatches \
+            -f event_type='app-build-succeeded'
+
   update_release_notes:
     name: Commit Production Release Notes
     permissions:
