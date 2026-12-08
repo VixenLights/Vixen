@@ -13,7 +13,7 @@ After this change, Match Properties resizes a custom prop in place at every zoom
 - [x] (2026-12-08 20:10Z) Read VIX-4045 through the Jira REST API (the Atlassian MCP server timed out), traced the toolbar button to the shape `Match` overrides, and identified the root cause in `PreviewCustomProp.Match`.
 - [x] (2026-12-08 20:20Z) Designed the fix and the regression tests and wrote this plan.
 - [x] (2026-12-08 20:45Z) Milestone 1: Updated the VIX-4045 Jira description with requirements, acceptance criteria, and a test plan (reporter's paragraph kept verbatim; status unchanged).
-- [ ] Milestone 2: Add failing regression tests `PreviewCustomPropMatchPropertiesTests` (TDD, no production edits).
+- [x] (2026-12-08 21:30Z) Milestone 2: Added failing regression tests `PreviewCustomPropMatchPropertiesTests` (TDD, no production edits). Result: Failed 3, Passed 2, as predicted; the fixture also needed the `VixenSystem.Nodes` setup described in Surprises.
 - [ ] Milestone 3: Fix `PreviewCustomProp.Match` so the tests pass, then run the manual Preview Setup validation.
 - [ ] Milestone 4: Reconcile the Jira description and post the validation results as a comment.
 
@@ -33,6 +33,8 @@ After this change, Match Properties resizes a custom prop in place at every zoom
 - Observation (out of scope, recorded for follow-up): `PreviewBaseShape.Match` copies `_rotationAngle` directly. It bypasses the `RotationAngle` setter, which re-centers `RotationAxis`. If a legacy shape is rotated and its center moves during the match, it keeps rotating around the old center and can shift a little. No action in this plan. A separate Jira ticket is recommended.
 
 - Observation (out of scope): `PreviewRectangle.Match` computes Y offsets with `shape._topRight.Y - shape._topRight.Y` (always zero) and repeats the `_topRight` assignments. A skewed rectangle is flattened rather than moved. No action in this plan.
+
+- Observation (test fixture, Milestone 2): `new PreviewCustomProp(1)` and `Layout()` work in the test host, but any zoom change other than to 1.0 throws `NullReferenceException` in `PreviewPixel.Clone` → `PreviewPixel.Node` → `VixenSystem.Nodes.GetElementNode`, because `VixenSystem.Nodes` is null outside the application. The 1.0 case passed only because the `ZoomLevel` setter returns early when the value is unchanged. Fix applied in the test fixture only: the test class joins the existing `PreviewCustomPropStateImportTestCollection` (it mutates process-wide state) and its constructor sets `VixenSystem.Nodes` to `new NodeManager()` by reflection, the same pattern `PreviewCustomPropStateImportTests` uses. No expected value changed.
 
 - Observation (out of scope): `PreviewCustomProp.Clone` assigns `newProp.Pixels = PropPixels` (the original's list), not the clone's own list. That does not cause this bug. Note it in case undo work later touches cloned custom props.
 
