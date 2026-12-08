@@ -1,12 +1,8 @@
 ---
-description: Review the C#/.NET code for design pattern implementation and suggest improvements.
-metadata:
-    github-path: skills/dotnet-design-pattern-review
-    github-ref: refs/heads/main
-    github-repo: https://github.com/github/awesome-copilot
-    github-tree-sha: 4988a9e6586c0eab299198334aacca3b3947974b
 name: dotnet-design-pattern-review
+description: 'Review the C#/.NET code for design pattern implementation and suggest improvements.'
 ---
+
 # .NET/C# Design Pattern Review
 
 Review the C#/.NET code in ${selection} for design pattern implementation and suggest improvements for the solution/project. Do not make any changes to the code, just provide a review.

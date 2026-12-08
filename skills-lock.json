@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "csharp-async": {
+      "commit": "ddc1b0bf3722e2e08edf8178bf9a53b7b72f3268",
+      "computedHash": "5fd249fbacf89f08f93a2b8ede8cb030a7d7671577d829277a0042d5c89752c7",
+      "skillPath": "skills/csharp-async/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "csharp-docs": {
+      "commit": "ddc1b0bf3722e2e08edf8178bf9a53b7b72f3268",
+      "computedHash": "1ee3057e274d274947dbaebc25c48d692ba05c7318cbbb02eb7e03bea07179c4",
+      "skillPath": "skills/csharp-docs/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "dotnet-best-practices": {
+      "commit": "ddc1b0bf3722e2e08edf8178bf9a53b7b72f3268",
+      "computedHash": "2e386d6bb04d6e0c706faa8755059d961c57d9319dab2ce19c41d28198cc7be9",
+      "skillPath": "skills/dotnet-best-practices/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "dotnet-design-pattern-review": {
+      "commit": "ddc1b0bf3722e2e08edf8178bf9a53b7b72f3268",
+      "computedHash": "8e89f460772cab69a3fc66afb2a46ad58cef5259254d84eefc1b696ef1d04b1e",
+      "skillPath": "skills/dotnet-design-pattern-review/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

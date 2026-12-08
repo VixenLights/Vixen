@@ -1,7 +1,8 @@
 ---
-description: Ensure .NET/C# code meets best practices for the solution/project.
 name: dotnet-best-practices
+description: 'Ensure .NET/C# code meets best practices for the solution/project.'
 ---
+
 # .NET/C# Best Practices
 
 C# coding guidelines and best practices. MUST follow these rules. Use when reviewing/writing C# code or dotnet tasks.
@@ -18,24 +19,6 @@ C# coding guidelines and best practices. MUST follow these rules. Use when revie
 - Implement the Command Handler pattern with generic base classes (e.g., `CommandHandler<TOptions>`)
 - Use interface segregation with clear naming conventions (prefix interfaces with 'I')
 - Follow the Factory pattern for complex object creation.
-
-## Syntax & Language Features
-
-- Prefer Records for DTOs and messages to ensure immutability by default.
-- NEVER mix multiple classes or DTOs in a single file, even if they are small. Filename ALWAYS matches the class or DTO name, for example UserDto.cs for a UserDto class.
-- Use record structs and init accessors so that you can clone objects using the with keyword rather than tracking state mutations.
-- Leverage Pattern Matching with switch expressions for cleaner logic flow.
-- Utilize Collection Expressions and Span<T> for high-performance data handling.
-- Use expression bodies (arrow syntax) for methods, properties, and constructors when the logic is a simple transformation.
-- For conditional assignments, replace bulky, nested if-else blocks or legacy switch statements with switch expressions.
-- Use [ and ] for initializing arrays, lists, and spans. This offers a uniform, clean syntax across all collection types and eliminates redundant type declarations.
-- One Class Per File: Ensure a strict structure with matching filenames.
-- Use var for local variables when type is obvious.
-- ALWAYS use sealed accessor for classes or records if not intended for inheritance.
-- ALWAYS use internal accessor for internal classes or records.
-- Don't use Regions in very small code files.
-- Use Regions in large code files to group public properties.
-- Use Regions in large code files to group event logic together.
 
 ## Dependency Injection & Services
 
@@ -91,7 +74,7 @@ C# coding guidelines and best practices. MUST follow these rules. Use when revie
 
 ## Performance & Security
 
-- Use C# 12+ features and .NET 8+ optimizations where applicable
+- Use C# 12+ features and .NET 8 optimizations where applicable
 - Implement proper input validation and sanitization
 - Use parameterized queries for database operations
 - Follow secure coding practices for AI/ML operations

@@ -1,17 +1,9 @@
 ---
-description: Ensure that C# types are documented with XML comments and follow best practices for documentation.
-metadata:
-    github-path: skills/csharp-docs
-    github-ref: refs/heads/main
-    github-repo: https://github.com/github/awesome-copilot
-    github-tree-sha: 11399c92c99088f48697c5e29cd39f594f8642c6
 name: csharp-docs
+description: 'Ensure that C# types are documented with XML comments and follow best practices for documentation.'
 ---
+
 # C# Documentation Best Practices
-
-- Use when writing C# code or dotnet tasks. MUST follow these rules.
-
-## General Guidelines
 
 - Public members should be documented with XML comments.
 - It is encouraged to document internal members as well, especially if they are complex or not self-explanatory.

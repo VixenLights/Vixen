@@ -1,12 +1,8 @@
 ---
-description: Get best practices for C# async programming
-metadata:
-    github-path: skills/csharp-async
-    github-ref: refs/heads/main
-    github-repo: https://github.com/github/awesome-copilot
-    github-tree-sha: d4a1f9827d947b66c98581399424fd9510d1a8bf
 name: csharp-async
+description: 'Get best practices for C# async programming'
 ---
+
 # C# Async Programming Best Practices
 
 Your goal is to help me follow best practices for asynchronous programming in C#.
