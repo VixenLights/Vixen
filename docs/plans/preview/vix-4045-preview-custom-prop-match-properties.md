@@ -14,8 +14,9 @@ After this change, Match Properties resizes a custom prop in place at every zoom
 - [x] (2026-12-08 20:20Z) Designed the fix and the regression tests and wrote this plan.
 - [x] (2026-12-08 20:45Z) Milestone 1: Updated the VIX-4045 Jira description with requirements, acceptance criteria, and a test plan (reporter's paragraph kept verbatim; status unchanged).
 - [x] (2026-12-08 21:30Z) Milestone 2: Added failing regression tests `PreviewCustomPropMatchPropertiesTests` (TDD, no production edits). Result: Failed 3, Passed 2, as predicted; the fixture also needed the `VixenSystem.Nodes` setup described in Surprises.
-- [ ] Milestone 3: Fix `PreviewCustomProp.Match` so the tests pass, then run the manual Preview Setup validation.
-- [ ] Milestone 4: Reconcile the Jira description and post the validation results as a comment.
+- [x] (2026-12-08 21:20Z) Milestone 3, code: fixed `PreviewCustomProp.Match` as written in this plan. Filtered tests 5/5 passed, full `Vixen.Tests` 1250/1250 passed, full Release application build succeeded.
+- [x] (2026-12-08 21:39Z) Milestone 3, manual: Jeff Uchitjil ran the Preview Setup validation and reported that all checks passed.
+- [x] (2026-12-08 21:39Z) Milestone 4: Compared the Jira description with the delivered behavior (no change needed) and posted the validation results as comment 40658; status unchanged.
 
 ## Surprises & Discoveries
 
@@ -66,7 +67,11 @@ After this change, Match Properties resizes a custom prop in place at every zoom
 
 ## Outcomes & Retrospective
 
-Not started. Fill in after Milestone 3 and again after Milestone 4.
+Milestone 3 (2026-12-08): Match Properties now resizes custom props in place. The automated checks pass, and Jeff Uchitjil reported that all manual Preview Setup checks passed: Match Properties at 50%, 100% and 200% zoom, after moving the target, and with a rotated reference; save and reopen; the mixed-type selection message; and Undo/Redo. No separate notes on Undo/Redo behavior were recorded beyond the pass.
+
+Milestone 4 (2026-12-08): the VIX-4045 requirements and acceptance criteria did not change, so the description was left as is. The validation results are in Jira comment 40658, which was read back and renders correctly.
+
+The purpose of the plan is met. Remaining follow-ups, outside this plan: legacy shapes copy rotation without re-centering their rotation axis, and `PreviewRectangle.Match` has a Y-offset typo. The fallback for a non-custom-prop reference has no automated test; the UI cannot reach it. The lesson for similar work is to check which coordinate space (original or zoomed) each value is in before passing it to a transform.
 
 ## Context and Orientation
 
@@ -366,6 +371,14 @@ The current (defective) body, for comparison:
 The displacement formula: a scale with factor s around the zoomed anchor Z·L0, applied to the original coordinate L0, gives `L0 · (Z(1 − s) + s)` instead of `L0`. The error is `L0 · (Z − 1)(1 − s)`, which is zero only when Z = 1 or s = 1.
 
 Record actual test output from Milestones 2 and 3 here.
+
+Milestone 3 (2026-12-08):
+
+    Filtered: Passed!  - Failed: 0, Passed: 5, Skipped: 0, Total: 5
+    Full:     Passed!  - Failed: 0, Passed: 1250, Skipped: 0, Total: 1250
+    msbuild Vixen.sln -t:Build -p:Configuration=Release: Build succeeded, 0 errors
+
+Rider `get_file_problems` on `PreviewCustomProp.cs` reported nothing on the changed lines. Gortex results: `detect` listed `Match` and the two helpers; `guards` has no rules configured; `contract` returned `warn` (behavioral change, blast radius 1, which is the intended change); `tests` reported no coverage, which is wrong, since `PreviewCustomPropMatchPropertiesTests` calls `Match` and exercises the instance helper.
 
 ## Interfaces and Dependencies
 
