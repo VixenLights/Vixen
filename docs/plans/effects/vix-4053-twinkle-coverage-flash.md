@@ -11,7 +11,10 @@ A long Twinkle effect on a large prop should sparkle at its usual density throug
 - [x] (2026-12-08 19:04Z) Read [VIX-4053](https://vixenlights.atlassian.net/browse/VIX-4053) and traced Twinkle scheduling and defaults in the active worktree.
 - [x] (2026-12-08) Recreated the old timing mathematically and checked the replacement with 800 evenly spaced probability samples per Coverage value.
 - [x] (2026-12-08) Synced VIX-4053's Jira description with the acceptance criteria and validation block; the original reproduction remains present.
-- [ ] Implement the bounded wait sampler and verify the patched effect in the test profile.
+- [x] (2026-12-08) User confirmed the baseline reproduction matches the issue in the local test profile; implemented the bounded wait sampler.
+- [x] (2026-12-08) Built the final Twinkle module and solution in Release x64 with the MSBuild commands in Concrete Steps; both succeeded with NU1900 vulnerability-feed warnings and existing solution warnings.
+- [x] (2026-12-08) User tested the patched local profile: Coverage 1–5 no longer flashes, shared twinkles work with Individual Elements off, all depth levels render correctly, and Coverage 50 looks very similar to production.
+- [ ] Confirm the separately specified 120-second playback, repeated fresh renders, and saved-copy scenario if not already included in the user's profile checks.
 - [ ] Add and run deterministic regression tests and run the full suite.
 - [ ] Record verified results in Jira when authorized.
 
@@ -31,7 +34,7 @@ With 800 evenly spaced probability samples, the old clamp yields 108 starts at t
 
 ## Outcomes & Retrospective
 
-The design explains the report's timestamps and has passed a deterministic numerical check. Milestone 1 is complete: VIX-4053 now preserves the original reproduction and includes the acceptance criteria and validation plan. Production integration, unit tests, and the local test-profile comparison are pending. Record the final outcomes here, including any tradeoff visible in the profile and the commands and results used to verify the work.
+The bounded sampler is integrated, and the user reports that the patched local profile no longer flashes at Coverage 1–5. Shared twinkles with Individual Elements off and rendering at all depth levels work; Coverage 50 appears very similar to production. The Release x64 module and solution MSBuild commands in Concrete Steps succeeded, with NU1900 vulnerability-feed warnings and existing solution warnings. The specified longer playback, repeated fresh renders, and saved-copy scenario have not been independently confirmed. Deterministic regression tests and the full test run remain for milestone 3. Gortex classified the scheduler change as behavioral with a high-risk contract warning and identified no existing tests; no guard rules were configured.
 
 ## Context and Orientation
 
@@ -223,3 +226,5 @@ The design's deterministic comparison used midpoint probabilities `(i + 0.5) / 8
 ## Interfaces and Dependencies
 
 The only new C# method is `internal static double VixenModules.Effect.Twinkle.RandomGenerator.GetBoundedTwinkleWaitMilliseconds(double maximumMilliseconds, double unitSample)`. Twinkle uses the existing uniform generator and `System.Math`. `Vixen.Tests` uses its existing xUnit v3 package, a project reference to `Twinkle.csproj`, and that project's internal visibility declaration. The update requires no package, persistence migration, or change to public effect properties.
+
+Revision 2026-12-08: Recorded the user's patched-profile results and remaining validation so the next milestone starts from verified evidence.

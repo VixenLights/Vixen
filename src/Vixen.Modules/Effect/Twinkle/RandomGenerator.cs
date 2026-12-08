@@ -5,6 +5,17 @@
 	/// </summary>
 	public class RandomGenerator
 	{
+		// This scale preserves the mean of the previous clipped exponential waits.
+		private const double BoundedTwinkleScale = 1.21788989030505;
+		private static readonly double BoundedTwinkleProbability = 1.0 - Math.Exp(-1.0 / BoundedTwinkleScale);
+
+		internal static double GetBoundedTwinkleWaitMilliseconds(double maximumMilliseconds, double unitSample)
+		{
+			ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(maximumMilliseconds, 0.0);
+
+			return maximumMilliseconds * (-BoundedTwinkleScale * Math.Log(1.0 - unitSample * BoundedTwinkleProbability));
+		}
+
 		private static uint m_w;
 		private static uint m_z;
 
