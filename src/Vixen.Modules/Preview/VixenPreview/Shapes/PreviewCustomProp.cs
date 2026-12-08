@@ -185,13 +185,19 @@ namespace VixenModules.Preview.VixenPreview.Shapes
 		}
 
 		/// <inheritdoc />
+		/// <remarks>
+		/// The size ratio and the scaling anchor are computed from <see cref="PropPixels"/>, which hold unzoomed and
+		/// unrotated coordinates. This keeps the prop's top-left corner in place at every preview zoom level.
+		/// </remarks>
 		public override void Match(PreviewBaseShape matchShape)
 		{
-			//Match size for now
-			var yAspect =  (matchShape.Bottom - matchShape.Top) / (double)(Bottom - Top);
-			var xAspect = (matchShape.Right - matchShape.Left) / (double)(Right - Left);
-
 			var customProp = matchShape as PreviewCustomProp;
+			var referenceBounds = customProp?.GetOriginalBounds() ?? GetOriginalBounds(matchShape);
+			var targetBounds = GetOriginalBounds();
+
+			var xAspect = targetBounds.Width > 0 ? referenceBounds.Width / targetBounds.Width : 1;
+			var yAspect = targetBounds.Height > 0 ? referenceBounds.Height / targetBounds.Height : 1;
+
 			if (customProp != null)
 			{
 				//match up the rotation angle and set it directly
@@ -199,7 +205,27 @@ namespace VixenModules.Preview.VixenPreview.Shapes
 				RotationAngle = customProp.RotationAngle;
 			}
 
-			Scale(xAspect, yAspect, Left, Top);
+			Scale(xAspect, yAspect, targetBounds.Left, targetBounds.Top);
+		}
+
+		/// <summary>
+		/// Gets the bounds of the prop's lights in original (unzoomed, unrotated) coordinates.
+		/// </summary>
+		/// <returns>The union of every light's location and size in <see cref="PropPixels"/>.</returns>
+		private Rect GetOriginalBounds()
+		{
+			return GetCombinedBounds(PropPixels.Select(p => new Rect(p.Location.X, p.Location.Y, p.PixelSize, p.PixelSize)));
+		}
+
+		/// <summary>
+		/// Gets the unzoomed bounds of a shape that is not a custom prop.
+		/// </summary>
+		/// <param name="shape">The shape whose zoomed edges are converted.</param>
+		/// <returns>The shape's bounds divided by its zoom level.</returns>
+		private static Rect GetOriginalBounds(PreviewBaseShape shape)
+		{
+			var zoom = shape.ZoomLevel;
+			return new Rect(shape.Left / zoom, shape.Top / zoom, (shape.Right - shape.Left) / zoom, (shape.Bottom - shape.Top) / zoom);
 		}
 
 		/// <inheritdoc />
