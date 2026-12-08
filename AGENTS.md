@@ -10,10 +10,10 @@ Vixen is a Windows desktop application (.NET 10, WPF) for creating and running a
 
 ```bash
 # Restore and build (Release)
-msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Release
+msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Release -v:m
 
 # Debug build
-msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Debug
+msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Debug -v:m
 ```
 
 Build output lands in `Release/Output/` (Release) or `Debug/Output/` (Debug). Modules build into subdirectories named **Module.[ModuleType].[ModuleName].**
@@ -174,30 +174,3 @@ Available skills:
 
 Task documents that say "use the X skill" always refer to the project version at `.agents/skills/[skill-name]/SKILL.md`.
 
-<!-- gortex:communities:start -->
-## Community Skills
-
-| Area | Description | Explore |
-|------|-------------|---------|
-| Curves Zedgraph 10 Dirs | 3392 symbols | `analyze(operation:"communities", id:"community-852")` |
-| App Colorgradients 92 Dirs | 3144 symbols | `analyze(operation:"communities", id:"community-1275")` |
-| Vixen Common Nshape 4 Dirs | 2488 symbols | `analyze(operation:"communities", id:"community-285")` |
-| Vixen Common Nshape 12 Dirs | 2475 symbols | `analyze(operation:"communities", id:"community-217")` |
-| Vixen Common Nshape 8 Dirs | 2342 symbols | `analyze(operation:"communities", id:"community-286")` |
-| Vixen Common Nshape 3 Dirs Cachedrepository | 2308 symbols | `analyze(operation:"communities", id:"community-175")` |
-| Editor Timedsequenceeditor 70 Dirs | 1912 symbols | `analyze(operation:"communities", id:"community-812")` |
-| Vixen Common Nshape 69 Dirs | 1863 symbols | `analyze(operation:"communities", id:"community-325")` |
-| Vixen Core Sys 64 Dirs | 1759 symbols | `analyze(operation:"communities", id:"community-676")` |
-| Timedsequenceeditor Forms 37 Dirs | 1688 symbols | `analyze(operation:"communities", id:"community-1194")` |
-| Vixenpreview Shapes 20 Dirs | 1413 symbols | `analyze(operation:"communities", id:"community-1348")` |
-| Vixen Common Controls 51 Dirs | 1185 symbols | `analyze(operation:"communities", id:"community-413")` |
-| App Curves 53 Dirs | 1083 symbols | `analyze(operation:"communities", id:"community-1269")` |
-| Module Effect 60 Dirs | 844 symbols | `analyze(operation:"communities", id:"community-604")` |
-| Sys Dispatch 48 Dirs | 790 symbols | `analyze(operation:"communities", id:"community-669")` |
-| Polygoneditor Viewmodels 7 Dirs | 708 symbols | `analyze(operation:"communities", id:"community-1150")` |
-| Sys Output 32 Dirs | 681 symbols | `analyze(operation:"communities", id:"community-1378")` |
-| Dynamics Joints 9 Dirs | 658 symbols | `analyze(operation:"communities", id:"community-39")` |
-| Vixenpreview Undo 10 Dirs | 594 symbols | `analyze(operation:"communities", id:"community-1352")` |
-| Vixen Modules Effect Whirl | 582 symbols | `analyze(operation:"communities", id:"community-1289")` |
-
-<!-- gortex:communities:end -->
