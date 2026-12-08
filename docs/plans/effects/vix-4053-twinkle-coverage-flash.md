@@ -15,7 +15,7 @@ A long Twinkle effect on a large prop should sparkle at its usual density throug
 - [x] (2026-12-08) Built the final Twinkle module and solution in Release x64 with the MSBuild commands in Concrete Steps; both succeeded with NU1900 vulnerability-feed warnings and existing solution warnings.
 - [x] (2026-12-08) User tested the patched local profile: Coverage 1–5 no longer flashes, shared twinkles work with Individual Elements off, all depth levels render correctly, and Coverage 50 looks very similar to production.
 - [ ] Confirm the separately specified 120-second playback, repeated fresh renders, and saved-copy scenario if not already included in the user's profile checks.
-- [ ] Add and run deterministic regression tests and run the full suite.
+- [x] (2026-12-08) Added the deterministic Twinkle timing regression; the filtered run passed all 9 cases. A subsequent terminal rerun of the full suite passed all 1,254 tests; the earlier 3 MegatreePatchingOrderTests failures were transient.
 - [ ] Record verified results in Jira when authorized.
 
 ## Surprises & Discoveries
@@ -34,7 +34,7 @@ With 800 evenly spaced probability samples, the old clamp yields 108 starts at t
 
 ## Outcomes & Retrospective
 
-The bounded sampler is integrated, and the user reports that the patched local profile no longer flashes at Coverage 1–5. Shared twinkles with Individual Elements off and rendering at all depth levels work; Coverage 50 appears very similar to production. The Release x64 module and solution MSBuild commands in Concrete Steps succeeded, with NU1900 vulnerability-feed warnings and existing solution warnings. The specified longer playback, repeated fresh renders, and saved-copy scenario have not been independently confirmed. Deterministic regression tests and the full test run remain for milestone 3. Gortex classified the scheduler change as behavioral with a high-risk contract warning and identified no existing tests; no guard rules were configured.
+The bounded sampler is integrated, and the user reports that the patched local profile no longer flashes at Coverage 1–5. Shared twinkles with Individual Elements off and rendering at all depth levels work; Coverage 50 appears very similar to production. The Release x64 module and solution MSBuild commands in Concrete Steps succeeded, with NU1900 vulnerability-feed warnings and existing solution warnings. Milestone 3 added the direct Twinkle project reference and deterministic regression tests; the filtered test run passed all 9 cases. The full suite initially reported 3 existing MegatreePatchingOrderTests failures with NullReferenceException in PropertyManager.get_PropertyData(), but the user reran the same terminal command successfully with all 1,254 tests passing. The earlier failures are treated as transient runner/environment failures. The specified longer playback, repeated fresh renders, and saved-copy scenario have not been independently confirmed. Gortex classified the scheduler change as behavioral with a high-risk contract warning and identified no existing tests; no guard rules were configured.
 
 ## Context and Orientation
 
@@ -222,6 +222,8 @@ The design's deterministic comparison used midpoint probabilities `(i + 0.5) / 8
     Coverage                       1      2      3      4      5
     Old starts at the cap        108    108    108    108    108
     Proposed starts in last 50ms   1      1      2      3      3
+
+    Milestone 3 validation: Vixen_Tests target succeeded; filtered TwinkleWaitDistributionTests 9 passed, 0 failed; the user's subsequent terminal rerun of the unfiltered suite passed all 1,254 tests, 0 failed, 0 skipped. An earlier run transiently reported three existing MegatreePatchingOrderTests NullReferenceExceptions from PropertyManager.get_PropertyData().
 
 ## Interfaces and Dependencies
 
