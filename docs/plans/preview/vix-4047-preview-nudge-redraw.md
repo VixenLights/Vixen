@@ -12,7 +12,7 @@ In Preview Setup, users position props with the arrow keys. After the fix, a sin
 - [x] (2026-12-13 20:23Z) Defined the proposed fix and manual validation.
 - [x] (2026-12-13 20:27Z) Synchronized the Jira description for VIX-4047, preserving the reported symptom and adding the scope and acceptance criteria.
 - [x] (2026-12-13) Applied and inspected the targeted fix; manual validation confirmed that nudging refreshes and redraws both single and multiple selections, resolving the bug.
-- [ ] Record validation in Jira during authorized execution of this plan.
+- [x] (2026-12-13) Updated VIX-4047's aligned Jira description and added the manual-validation comment (comment 40693); Jira validation is complete.
 
 ## Surprises & Discoveries
 
@@ -27,7 +27,7 @@ In Preview Setup, users position props with the arrow keys. After the fix, a sin
 
 ## Outcomes & Retrospective
 
-The code explained the reproduced symptom and identified one production method to change. The targeted fix was applied and manually validated: nudging now refreshes and redraws both singly and multiply selected items. The bug is resolved; Jira validation remains pending.
+The code explained the reproduced symptom and identified one production method to change. The targeted fix was applied and manually validated: nudging now refreshes and redraws both singly and multiply selected items. The bug is resolved, and the validation has been recorded in Jira.
 
 ## Context and Orientation
 
@@ -78,7 +78,9 @@ When Jira changes are authorized, read VIX-4047 and align the description with t
 
     Verified in a Release build with a local test profile. In Preview Setup, a singly selected item and its handles redraw after each arrow press in all four directions. Repeated nudges stay visible, multi-selection still redraws, and arrows with no selection move nothing.
 
-Verify the comment appears once. Report any validation gaps accurately. **STOP HERE for manual review and commit execution before proceeding.**
+Verified the validation comment appears once (Jira comment 40693); no validation gaps were reported. **STOP HERE for manual review and commit execution before proceeding.**
+
+**Status — Complete (2026-12-13):** VIX-4047 already had the aligned description. Added one public validation comment confirming the single- and multiple-selection redraw behavior.
 
 ## Concrete Steps
 
