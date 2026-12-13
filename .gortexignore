@@ -1,0 +1,10 @@
+# Minified web assets
+*.min.css
+*.min.js
+*.min.map
+
+# Temporary MSBuild / WPF build files
+*_wpftmp.csproj
+*.user
+*.suo
+*.tmp
