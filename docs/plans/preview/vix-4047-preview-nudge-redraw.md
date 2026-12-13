@@ -11,7 +11,7 @@ In Preview Setup, users position props with the arrow keys. After the fix, a sin
 - [x] (2026-12-13 20:23Z) Reviewed Jira, recorded the user's local reproduction and production-build confirmation, and traced the movement and repaint paths with Gortex.
 - [x] (2026-12-13 20:23Z) Defined the proposed fix and manual validation.
 - [x] (2026-12-13 20:27Z) Synchronized the Jira description for VIX-4047, preserving the reported symptom and adding the scope and acceptance criteria.
-- [ ] Apply and inspect the targeted fix, build, and verify it in a test profile.
+- [x] (2026-12-13) Applied and inspected the targeted fix; manual validation confirmed that nudging refreshes and redraws both single and multiple selections, resolving the bug.
 - [ ] Record validation in Jira during authorized execution of this plan.
 
 ## Surprises & Discoveries
@@ -27,7 +27,7 @@ In Preview Setup, users position props with the arrow keys. After the fix, a sin
 
 ## Outcomes & Retrospective
 
-The code explains the reproduced symptom and identifies one production method to change. Analysis relied on the reported reproduction and the current source. The patch, build, and before-and-after UI checks are pending. Record their observed results here during implementation.
+The code explained the reproduced symptom and identified one production method to change. The targeted fix was applied and manually validated: nudging now refreshes and redraws both singly and multiply selected items. The bug is resolved; Jira validation remains pending.
 
 ## Context and Orientation
 
@@ -67,6 +67,8 @@ Read back the description and verify that it preserves the original symptom and 
 In `src/Vixen.Modules/Preview/VixenPreview/VixenPreviewControl.cs`, modify `VixenModules.Preview.VixenPreview.VixenPreviewControl.OnKeyDown`, whose signature is `protected override async void OnKeyDown(KeyEventArgs e)`. For each of `Keys.Up`, `Keys.Down`, `Keys.Right`, and `Keys.Left`, add braces around the existing `_selectedDisplayItem != null` body and add `EndUpdate();` immediately after `Shape.Nudge(...)` in that body. Preserve the offsets `(0, -1)`, `(0, 1)`, `(1, 0)`, and `(-1, 0)` respectively. Each multi-selection branch keeps its existing single redraw after its filtered loop. Preserve positioning, selection, no-selection behavior, handling of modifiers, the `e.Handled` assignments, the `base.OnKeyDown(e)` call, and unrelated shortcuts. Add an XML `<inheritdoc/>` and a `<remarks>` describing the arrow-key redraw for a selected item. Keep the existing async override and its Escape path intact.
 
 Run Gortex impact and obtain editing context before the edit. Apply the scoped change with Gortex, then run change detection and use the returned symbol IDs for the tests, guards, and contract queries. Run Rider's **Run file inspections** on `VixenPreviewControl.cs` with reformatting disabled, using `get_file_problems` or the available Rider file-inspection hook. Resolve diagnostics and `.editorconfig` violations introduced on changed lines. Run the build and manual checks below. For the milestone handoff, report the validation evidence and use the `commit-msg` skill to provide a suggested commit message. **STOP HERE for manual review and commit execution before proceeding.**
+
+**Status — Complete (2026-12-13):** Manual validation confirmed that nudging refreshes and redraws both single and multiple selections. The reported redraw bug is resolved.
 
 ### Milestone 3 — Record the validation in Jira
 
