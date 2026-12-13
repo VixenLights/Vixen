@@ -1328,6 +1328,10 @@ namespace VixenModules.Preview.VixenPreview
 			}
 		}
 
+		/// <inheritdoc/>
+		/// <remarks>
+		/// Redraws a singly selected item immediately after it is nudged with an arrow key.
+		/// </remarks>
 		protected override async void OnKeyDown(KeyEventArgs e)
 		{
 			if (e.KeyCode == Keys.Delete)
@@ -1382,7 +1386,10 @@ namespace VixenModules.Preview.VixenPreview
 			else if (e.KeyCode == Keys.Up)
 			{
 				if (_selectedDisplayItem != null)
+				{
 					_selectedDisplayItem.Shape.Nudge(0, -1);
+					EndUpdate();
+				}
 				else if (SelectedDisplayItems.Count > 0)
 				{
 					foreach (DisplayItem item in DisplayItems)
@@ -1398,7 +1405,10 @@ namespace VixenModules.Preview.VixenPreview
 			else if (e.KeyCode == Keys.Down)
 			{
 				if (_selectedDisplayItem != null)
+				{
 					_selectedDisplayItem.Shape.Nudge(0, 1);
+					EndUpdate();
+				}
 				else if (SelectedDisplayItems.Count > 0)
 				{
 					foreach (DisplayItem item in DisplayItems)
@@ -1414,7 +1424,10 @@ namespace VixenModules.Preview.VixenPreview
 			else if (e.KeyCode == Keys.Right)
 			{
 				if (_selectedDisplayItem != null)
+				{
 					_selectedDisplayItem.Shape.Nudge(1, 0);
+					EndUpdate();
+				}
 				else if (SelectedDisplayItems.Count > 0)
 				{
 					foreach (DisplayItem item in DisplayItems)
@@ -1430,7 +1443,10 @@ namespace VixenModules.Preview.VixenPreview
 			else if (e.KeyCode == Keys.Left)
 			{
 				if (_selectedDisplayItem != null)
+				{
 					_selectedDisplayItem.Shape.Nudge(-1, 0);
+					EndUpdate();
+				}
 				else if (SelectedDisplayItems.Count > 0)
 				{
 					foreach (DisplayItem item in DisplayItems)
