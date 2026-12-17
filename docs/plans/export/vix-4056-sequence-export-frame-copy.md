@@ -17,8 +17,8 @@ Large sequences should export faster from the sequence editor, the Export Wizard
 - [x] (2026-12-17) Revised the plan to require UI-free parity tests of the core exporter's frame payload.
 - [x] (2026-12-17) Implemented direct frame reads and the internal frame-filling method; Release x64 rebuild and 51 focused tests passed.
 - [x] (2026-12-17) Completed milestone 3 candidate comparisons, timings, and available lifecycle observations; FPP timestamp differences are expected, live lights unavailable, and VIX-4060 tracks the existing editor crash.
-- [x] (2026-12-17) Added and ran seven M4 parity and boundary cases; the focused filter passed 7/7. The full suite passed 1,263 tests and had 3 unrelated pre-existing MegatreePatchingOrderTests failures caused by PropertyManager initialization.
-- [ ] Record delivered behavior and actual results in Jira.
+- [x] (2026-12-17) Added and ran seven M4 parity and boundary cases; the focused filter passed 7/7. The MegatreePatchingOrderTests were isolated with the existing non-parallel collection and test-owned Vixen system managers; the rebuilt full command-line suite passed 1,266/1,266 tests with zero failures or skips.
+- [x] (2026-12-17) Posted and verified Jira comment 40696 with the delivered behavior, timing reductions, format parity, lifecycle checks, test results, and remaining caveats.
 
 ## Surprises & Discoveries
 
@@ -44,7 +44,7 @@ The current cleanup `finally` starts after generation and session setup. Cancel 
 ## Outcomes & Retrospective
 
 
-The shared exporter and generator changes are implemented. The Release x64 rebuild succeeded and 51 existing focused tests passed. Candidate timing exceeded the 30% target. Deterministic CSV output matches byte for byte; uncompressed editor and compressed reversed-controller Wizard FSEQ outputs match except for the existing timestamp-derived identifier. The remaining five deterministic formats and their sidecars match byte for byte. The user reports successful Direct Upload comparison, scheduler, cancellation, progress, and playback checks, subject to the separately tracked editor cancellation crash. The user also confirmed preview works. M4 now adds seven UI-free tests covering frame payload parity, reusable-buffer reset behavior, duplicate and missing output IDs, and shorter/exact/partial interval boundaries; the focused filter passes 7/7. The full suite passes 1,263 tests with three unrelated pre-existing MegatreePatchingOrderTests failures caused by PropertyManager initialization. Live lights remain unavailable.
+The shared exporter and generator changes are implemented. The Release x64 rebuild succeeded and 51 existing focused tests passed. Candidate timing exceeded the 30% target. Deterministic CSV output matches byte for byte; uncompressed editor and compressed reversed-controller Wizard FSEQ outputs match except for the existing timestamp-derived identifier. The remaining five deterministic formats and their sidecars match byte for byte. The user reports successful Direct Upload comparison, scheduler, cancellation, progress, and playback checks, subject to the separately tracked editor cancellation crash. The user also confirmed preview works. M4 adds seven UI-free tests covering frame payload parity, reusable-buffer reset behavior, duplicate and missing output IDs, and shorter/exact/partial interval boundaries; the focused filter passes 7/7. The MegatreePatchingOrderTests now use isolated test-owned Vixen system managers under the existing non-parallel collection, preventing the prior PropertyManager initialization failures; the rebuilt full command-line suite passes 1,266/1,266 tests with zero failures or skips. Live lights remain unavailable.
 
 ## Architecture Design
 
