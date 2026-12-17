@@ -2,16 +2,20 @@ using System.Collections;
 using System.Reflection;
 using Xunit;
 using VixenApplication.Setup.ElementTemplates;
+using Vixen.Tests.Core;
+using Vixen.Services;
+using Vixen.Sys;
+using Vixen.Sys.Managers;
+using VixenModules.Property.Order;
 
 namespace Vixen.Tests.Setup;
 
 /// <summary>
 /// Verifies the patching order generated for pixel Megatrees.
 /// </summary>
+[Collection(OutputControllerOutputIndexTestCollection.Name)]
 public sealed class MegatreePatchingOrderTests
 {
-	private static Task? _systemStart;
-
 	/// <summary>
 	/// Verifies Bottom Right starts at the bottom of the rightmost string without Zig Zag.
 	/// </summary>
@@ -65,7 +69,7 @@ public sealed class MegatreePatchingOrderTests
 
 	private static async Task<string[]> GeneratePatchingOrder(string startLocation, bool zigZag)
 	{
-		await EnsureSystemStarted();
+		using var system = new TestSystem();
 		using var template = new Megatree();
 		SetField(template, "_treeName", "Megatree Patching Order Test");
 		SetField(template, "_stringCount", 5);
@@ -96,16 +100,38 @@ public sealed class MegatreePatchingOrderTests
 			.ToArray();
 	}
 
-	private static Task EnsureSystemStarted()
+	private sealed class TestSystem : IDisposable
 	{
-		return _systemStart ??= StartSystemAsync();
-	}
+		private readonly Dictionary<PropertyInfo, object?> _previous = new();
 
-	private static async Task StartSystemAsync()
-	{
-		var dataDirectory = Path.Combine(Path.GetTempPath(), $"Vixen-MegatreeTests-{Guid.NewGuid():N}");
-		var started = await Vixen.Sys.VixenSystem.Start(null!, disableDevices: true, dataDirectory, openExecution: false);
-		Assert.True(started);
+		public TestSystem()
+		{
+			if (ApplicationServices.GetModuleDescriptor(OrderDescriptor.ModuleId) == null)
+			{
+				Modules.LoadModule(typeof(OrderDescriptor).Assembly.Location);
+			}
+
+			Set(nameof(VixenSystem.Instrumentation), new Vixen.Sys.Instrumentation.Instrumentation());
+			Set(nameof(VixenSystem.DataFlow), new DataFlowManager());
+			Set(nameof(VixenSystem.Elements), new ElementManager());
+			Set(nameof(VixenSystem.Nodes), new NodeManager());
+			Set(nameof(VixenSystem.ModuleStore), new ModuleStore());
+		}
+
+		private void Set(string name, object value)
+		{
+			var property = typeof(VixenSystem).GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)!;
+			_previous.Add(property, property.GetValue(null));
+			property.SetValue(null, value);
+		}
+
+		public void Dispose()
+		{
+			foreach (var (property, value) in _previous)
+			{
+				property.SetValue(null, value);
+			}
+		}
 	}
 
 	private static string GetPixelName(object node)
