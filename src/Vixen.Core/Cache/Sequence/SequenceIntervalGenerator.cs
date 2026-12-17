@@ -1,4 +1,6 @@
-﻿using Vixen.Execution;
+﻿#nullable enable annotations
+
+using Vixen.Execution;
 using Vixen.Execution.Context;
 using Vixen.Sys;
 using Vixen.Sys.Output;
@@ -84,6 +86,9 @@ namespace Vixen.Cache.Sequence
 
 		public OutputStateList State { get; set; }
 
+		/// <summary>Gets a value indicating whether generated output commands are collected in <see cref="State" />.</summary>
+		internal bool CollectOutputState { get; init; } = true;
+
 		/// <summary>
 		/// Gets the command outputs for the current interval and then increments the timing source.
 		/// </summary>
@@ -99,8 +104,11 @@ namespace Vixen.Cache.Sequence
 		{
 			if (HasNextInterval())
 			{
-				List<CommandOutput> commands = _UpdateState(TimingSource.Position);
-				State.AddCommands(commands);
+				List<CommandOutput>? commands = _UpdateState(TimingSource.Position);
+				if (commands != null)
+				{
+					State.AddCommands(commands);
+				}
 			}
 		}
 
@@ -147,9 +155,9 @@ namespace Vixen.Cache.Sequence
 		}
 
 
-		private List<CommandOutput> _UpdateState(TimeSpan time)
+		private List<CommandOutput>? _UpdateState(TimeSpan time)
 		{
-			var outputCommands = new List<CommandOutput>(_outputCount);
+			var outputCommands = CollectOutputState ? new List<CommandOutput>(_outputCount) : null;
 
 			//Advance our context to specified time and do all the normal update stuff
 			bool elementsAffected = VixenSystem.Contexts.UpdateCacheCompileContext(time, _context);
@@ -172,7 +180,7 @@ namespace Vixen.Cache.Sequence
 			foreach (OutputController outputController in VixenSystem.OutputControllers.GetAll())
 			{
 				outputController.UpdateCommands();
-				outputCommands.AddRange(outputController.Outputs);
+				outputCommands?.AddRange(outputController.Outputs);
 			}
 
 			return outputCommands;

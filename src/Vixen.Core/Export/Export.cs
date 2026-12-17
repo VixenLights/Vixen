@@ -1,4 +1,6 @@
-﻿using System.Runtime.Serialization;
+﻿#nullable enable annotations
+
+using System.Runtime.Serialization;
 using System.Xml;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -384,7 +386,7 @@ namespace Vixen.Export
 	                {
 		                _output.EnableCompression = enableCompression;
 	                }
-					_generator = new SequenceIntervalGenerator(UpdateInterval, sequence);
+					_generator = new SequenceIntervalGenerator(UpdateInterval, sequence) { CollectOutputState = false };
                     //WriteControllerInfo(sequence);
 	                await Task.Factory.StartNew(() => ProcessExport(progress, matchAudioName));
                 }
@@ -416,24 +418,28 @@ namespace Vixen.Export
             _cancelling = true;
         }
 
-        private void UpdateState(ICommand[] outputStates)
-        {
-            _eventData.Clear();
+		internal static void FillPeriodData(CommandOutput?[] outputs, ExportCommandHandler handler, List<byte> destination)
+		{
+			destination.Clear();
+			for (int i = 0; i < outputs.Length; i++)
+			{
+				handler.Reset();
+				ICommand? command = outputs[i]?.Command;
+				command?.Dispatch(handler);
+				destination.Add(handler.Value);
+			}
+		}
 
-            for (int i = 0; i < outputStates.Length; i++)
-            {
-                _exporterCommandHandler.Reset();
-                ICommand command = outputStates[i];
-                if (command != null)
-                {
-                    command.Dispatch(_exporterCommandHandler);
-                }
-                _eventData.Add(_exporterCommandHandler.Value);
-            }
-            
-            _output.WriteNextPeriodData(_eventData);
-           
-        }
+		internal static CommandOutput?[] ResolveOutputSlots(IEnumerable<CommandOutput> generatedOutputs, IEnumerable<CommandOutput> selectedOutputs)
+		{
+			var outputsById = new Dictionary<Guid, CommandOutput>();
+			foreach (CommandOutput output in generatedOutputs)
+			{
+				outputsById[output.Id] = output;
+			}
+
+			return selectedOutputs.Select(output => outputsById.GetValueOrDefault(output.Id)).ToArray();
+		}
         #endregion
 
         #region Events
@@ -498,16 +504,12 @@ namespace Vixen.Export
 	            //IEnumerable<Guid> outIds = _generator.State.GetOutputIds();
 	            int periods = (int)_generator.Sequence.Length.TotalMilliseconds / _generator.Interval;//outAggregator.GetCommandsForOutput(outIds.First()).Count() - 1;
 
-				//Get a list of controller ids by index order
-				IEnumerable<Guid> controllerIds = ControllerExportInfo.Where(x => x.IsActive).OrderBy(x => x.Index).Select(i => i.Id);
-
-	            var controllers = controllerIds.Select(controller => VixenSystem.OutputControllers.GetController(controller));
-
-				//Now assemble a all their outputs by controller order.
-				List<List<Guid>> controllerOutputs = controllers.Select(controller => controller.Outputs.Select(x => x.Id).ToList()).ToList();
-
-				List<ICommand> commandList = new List<ICommand>(controllerOutputs.Count);
-	            _eventData = new List<byte>(controllerOutputs.Count);
+				var controllers = ControllerExportInfo.Where(x => x.IsActive).OrderBy(x => x.Index)
+					.Select(x => VixenSystem.OutputControllers.GetController(x.Id)).ToArray();
+				CommandOutput?[] outputSlots = ResolveOutputSlots(
+					VixenSystem.OutputControllers.GetAll().SelectMany(controller => controller.Outputs),
+					controllers.SelectMany(controller => controller.Outputs));
+	            _eventData = new List<byte>(outputSlots.Length);
 				var progressData = new ExportProgressStatus(ExportProgressStatus.ProgressType.Task);
 	            if (!_cancelling)
                 {
@@ -534,15 +536,8 @@ namespace Vixen.Export
 								progressData.TaskProgressMessage = string.Format("Exporting {0}", _generator.Sequence.Name);
 				                progress.Report(progressData);
 			                }
-			                commandList.Clear();
-			                //Iterate the controller output groups.
-			                foreach (var controller in controllerOutputs)
-			                {
-				                //Grab commands for each output
-				                commandList.AddRange(controller.Select(guid => _generator.State.GetCommandForOutput(guid)));
-			                }
-
-			                UpdateState(commandList.ToArray());
+			                FillPeriodData(outputSlots, _exporterCommandHandler, _eventData);
+			                _output.WriteNextPeriodData(_eventData);
 			                _generator.NextInterval();
 			                j++;
 		                }

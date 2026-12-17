@@ -15,7 +15,8 @@ Large sequences should export faster from the sequence editor, the Export Wizard
 - [x] (2026-12-17) Updated VIX-4056 with the agreed user-facing requirements and verified the description by reading the issue back.
 - [x] (2026-12-17) Captured pre-change format files, timings, and available lifecycle observations; live lights unavailable and interval boundary cases deferred to automated tests.
 - [x] (2026-12-17) Revised the plan to require UI-free parity tests of the core exporter's frame payload.
-- [ ] Implement direct frame reads and the internal frame-filling method used by the exporter.
+- [x] (2026-12-17) Implemented direct frame reads and the internal frame-filling method; Release x64 rebuild and 51 focused tests passed.
+- [ ] Complete milestone 3 candidate file comparisons, timing, and lifecycle observations using the rebuilt application.
 - [ ] Add and run three core exporter parity tests, then verify full-file parity, elapsed time, and playback.
 - [ ] Record delivered behavior and actual results in Jira.
 
@@ -26,7 +27,7 @@ Large sequences should export faster from the sequence editor, the Export Wizard
 
 The exporter starts generation before the first frame, writes the current frame, then calls `NextInterval()`. Preserve `HasNextInterval()` as the loop guard and keep the existing integer division for writer metadata and progress. Cover a duration shorter than one interval, exactly one interval, and a partial final interval with automated tests.
 
-The old lookup selects commands by output GUID. If multiple generated outputs share an ID, a direct read of a selected output can differ from the last value written to the dictionary. Check the ID and membership invariants before choosing the frame input. A null command still occupies one byte.
+The old lookup selects commands by output GUID. `OutputStateList.AddCommands` assigns in generated controller and output order, so a duplicate ID keeps the last command, including from an unselected controller; a missing ID returns null. `OutputController.UpdateCommands` changes the existing outputs' `Command` properties. The exporter now resolves ordered output references once using the same last-ID-wins rule. A null command still occupies one byte. Milestone 4 must test duplicate and absent IDs using `ResolveOutputSlots`.
 
 The current cleanup `finally` starts after generation and session setup. Cancel during the loop reaches it. Capture startup cancellation behavior in the baseline and preserve the existing generation, cancel, and cleanup sequence for this performance change.
 
@@ -43,7 +44,7 @@ The current cleanup `finally` starts after generation and session setup. Cancel 
 ## Outcomes & Retrospective
 
 
-Planning is complete. It identifies the shared path, generator opt-out, three entry points, automated frame parity tests, and full-file verification procedure. Baseline and candidate builds, new and existing tests, measured exports, and device checks are pending implementation. Jira’s original 130-second timing has not been repeated during planning.
+The shared exporter and generator changes are implemented. The Release x64 rebuild succeeded and 51 existing focused tests passed; candidate application comparisons, measurements, and milestone 4 parity and boundary tests remain outstanding. Live lights are unavailable.
 
 ## Architecture Design
 
@@ -260,7 +261,9 @@ The 30% reduction threshold for the uncompressed median is 90.489 seconds. The t
 
 The user confirms a three-minute sequence, 150,000 channels, default controller order, 50 ms interval, this machine, and a warm-up before the measured runs. All timed runs followed a warm-up in the same application launch and used consistent conditions. The other reference exports were produced in a subsequent launch without a warm-up; they were not timed. The editor format inventory is CSV, Falcon Player Effect, Falcon Player Sequence, Falcon Player Sequence 2.6+, Helix, Vixen 2 Routine, and Vixen 2 Sequence. Only Falcon Player Sequence 2.6+ was captured in the supplied samples, using the three stated option combinations. One FPP Direct Upload file matched its local equivalent. The user subsequently added reference exports and a Wizard Falcon Player 2.6+ export with reversed controller order at `Original\sequences\Generated.fseq`, with universe configuration at `Original\config\co-universes.json`. The directory inventory now includes reference files for CSV, Falcon Player Effect, Falcon Player Sequence, Falcon Player Sequence 2.6+, Helix, Vixen 2 Routine, and Vixen 2 Sequence, along with their accompanying configuration files. The user deferred shorter-than-one-interval, exactly-one-interval, and partial-final-interval cases to automated tests; no manual baseline captures are required for those cases. Candidate results and file comparisons remain pending.
 
-Source evidence from `Export.ProcessExport` in the current checkout:
+Milestone 3 validation (2026-12-17): `msbuild Vixen.sln -m -restore -t:Rebuild -p:Configuration=Release -p:Platform=x64 -p:PlatformTarget=x64 -v:m` succeeded with warnings. The first sandboxed attempt failed with locked output files and C++ FileTracker access restrictions; the user closed Vixen before the successful unrestricted retry. NuGet vulnerability checks reported network warnings. `dotnet test src/Vixen.Tests/Vixen.Tests.csproj -c Release --no-build --no-restore -p:Platform=x64 -p:SolutionDir=C:/Dev/Vixen-wt2/ --filter 'FullyQualifiedName~ExportWizard|FullyQualifiedName~SequenceExecutorLifecycleTests'` passed 51 tests, zero skipped. Rider inspections found no errors after nullable annotation warnings introduced by the change were addressed. Gortex change detection reported graph publication pending, so changed-symbol checks were unavailable. Candidate exports, timings, cancellation and playback remain to be observed. The candidate executable is `C:\Dev\Vixen-wt2\Release\Output\Vixen.exe` and the copied profile remains `C:\Dev\Vixen-wt2\baseline-50k-profile`.
+
+Pre-change source evidence from `Export.ProcessExport`:
 
     commandList.AddRange(controller.Select(guid => _generator.State.GetCommandForOutput(guid)));
     UpdateState(commandList.ToArray());
@@ -272,3 +275,5 @@ Source evidence from `Export.ProcessExport` in the current checkout:
 `Vixen.Cache.Sequence.SequenceIntervalGenerator` retains its public constructor and `State` property. Add the internal `CollectOutputState` init property and a nullable private `_UpdateState` return to support the export opt-out. `Vixen.Export.Export.DoExport` keeps its signature. `Export.FillPeriodData` is an internal method shared by `ProcessExport` and the xUnit fixture, using ordered output references, the existing command handler, and the existing byte list. `IExportWriter.WriteNextPeriodData(List<byte>)`, the command handler, writers, and project references remain in place.
 
 Revision (2026-12-17). Added a UI-free core exporter parity milestone at the user's request. The new assertions cover the production writer payload while every-format file comparisons remain the end-to-end check.
+
+Revision (2026-12-17). Recorded milestone 3 implementation, the duplicate-ID resolver, completed build and focused tests, and outstanding candidate application checks.
