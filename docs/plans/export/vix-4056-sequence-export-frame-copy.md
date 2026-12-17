@@ -6,7 +6,7 @@ This ExecPlan is a living document maintained under `.agents/PLANS.md`. Keep Pro
 ## Purpose / Big Picture
 
 
-Large sequences should export faster from the sequence editor, the Export Wizard, and FPP Direct Upload. With the same sequence, profile, format, and settings, the exported files should match the previous build byte for byte. Verify that export still reports progress, can be canceled, and leaves live output, preview, and scheduled playback behaving as before.
+Large sequences should export faster from the sequence editor, the Export Wizard, and FPP Direct Upload. With the same deterministic sequence, profile, format, and settings, the exported files should match the previous build byte for byte except for the existing timestamp-derived FPP identifier. Verify that export still reports progress, can be canceled, and leaves live output, preview, and scheduled playback behaving as before.
 
 ## Progress
 
@@ -16,7 +16,7 @@ Large sequences should export faster from the sequence editor, the Export Wizard
 - [x] (2026-12-17) Captured pre-change format files, timings, and available lifecycle observations; live lights unavailable and interval boundary cases deferred to automated tests.
 - [x] (2026-12-17) Revised the plan to require UI-free parity tests of the core exporter's frame payload.
 - [x] (2026-12-17) Implemented direct frame reads and the internal frame-filling method; Release x64 rebuild and 51 focused tests passed.
-- [ ] Complete milestone 3 candidate file comparisons, timing, and lifecycle observations using the rebuilt application.
+- [x] (2026-12-17) Completed milestone 3 candidate comparisons, timings, and available lifecycle observations; FPP timestamp differences are expected, live lights unavailable, and VIX-4060 tracks the existing editor crash.
 - [ ] Add and run three core exporter parity tests, then verify full-file parity, elapsed time, and playback.
 - [ ] Record delivered behavior and actual results in Jira.
 
@@ -44,7 +44,7 @@ The current cleanup `finally` starts after generation and session setup. Cancel 
 ## Outcomes & Retrospective
 
 
-The shared exporter and generator changes are implemented. The Release x64 rebuild succeeded and 51 existing focused tests passed; candidate application comparisons, measurements, and milestone 4 parity and boundary tests remain outstanding. Live lights are unavailable.
+The shared exporter and generator changes are implemented. The Release x64 rebuild succeeded and 51 existing focused tests passed. Candidate timing exceeded the 30% target. Deterministic CSV output matches byte for byte; uncompressed editor and compressed reversed-controller Wizard FSEQ outputs match except for the existing timestamp-derived identifier. The remaining five deterministic formats and their sidecars match byte for byte. The user reports successful Direct Upload comparison, scheduler, cancellation, progress, and playback checks, subject to the separately tracked editor cancellation crash. The user also confirmed preview works. Milestone 4 parity and boundary tests remain outstanding, and live lights are unavailable.
 
 ## Architecture Design
 
@@ -225,7 +225,7 @@ Expect successful builds and zero failed tests. Record passed and skipped counts
 
 **Core frame payload.** Run the `ExportFrameParityTests` filter after the new test milestone. Compare the complete payload buffer with the fixed pre-change byte vectors for reordered slots, blank bytes, consecutive frames, and an empty frame. The same method fills the byte list passed to every production writer. Require the applicable duplicate-ID fixture if a fallback resolver was necessary.
 
-**Files and formats.** Use a deterministic short sequence with distinguishable channels and frame values, an unpatched output, and controllers ordered differently from system enumeration, including one inactive controller. Include a lit frame followed by a blank one to expose stale handler output. Record the editor Export dialog’s format inventory. Export before and after in every available format, including FPP 2.6+ compressed and uncompressed and FPP 1.x. Repeat through the Wizard File Path route with the reordered subset and compare any requested sidecars. Cover sequences shorter than one interval, exactly one interval, and with a partial final interval in automated tests rather than manual file captures. Test a duplicate-ID layout against the baseline if that layout can reach generation. All equivalent files must compare byte for byte.
+**Files and formats.** Use a deterministic short sequence with distinguishable channels and frame values, an unpatched output, and controllers ordered differently from system enumeration, including one inactive controller. Include a lit frame followed by a blank one to expose stale handler output. Record the editor Export dialog’s format inventory. Export before and after in every available format, including FPP 2.6+ compressed and uncompressed and FPP 1.x. Repeat through the Wizard File Path route with the reordered subset and compare any requested sidecars. Cover sequences shorter than one interval, exactly one interval, and with a partial final interval in automated tests rather than manual file captures. Test a duplicate-ID layout against the baseline if that layout can reach generation. All equivalent deterministic files must compare byte for byte, except for the existing timestamp-derived FPP identifier at offsets 24–31, which the user confirmed is expected to vary.
 
 Set `$baselineFile` and `$candidateFile` to the actual absolute file paths. Expected exit code is `0`. Code `1` indicates a mismatch and code `2` indicates a command or access error. Record results per format and retain hashes as needed.
 
@@ -235,7 +235,7 @@ Set `$baselineFile` and `$candidateFile` to the actual absolute file paths. Expe
 
 For an unexplained mismatch, repeat the baseline twice with identical settings to check for variable writer metadata. Record the differing bytes and report any remaining byte-parity discrepancy. Compare the generated frame payload separately to locate the cause. Writer header changes are outside the scope of this ticket.
 
-**Elapsed time.** Use a three-minute sequence, 50 ms intervals, about 150,000 channels, and uncompressed FPP 2.6+ on one machine and local storage. Use one warm-up and at least three measured runs per build with the same cache policy, settings, and no debugger. Measure from export start to completion, excluding network transfer. Record individual runs and medians. Calculate `(baseline median - candidate median) / baseline median * 100`. Require at least a 30% reduction and byte-identical files. If the threshold is missed, profile the candidate frame loop for remaining allocations and lookups, then record the cause before declaring the acceptance criterion met.
+**Elapsed time.** Use a three-minute sequence, 50 ms intervals, about 150,000 channels, and uncompressed FPP 2.6+ on one machine and local storage. Use one warm-up and at least three measured runs per build with the same cache policy, settings, and no debugger. Measure from export start to completion, excluding network transfer. Record individual runs and medians. Calculate `(baseline median - candidate median) / baseline median * 100`. Require at least a 30% reduction and equivalent output files, allowing the existing timestamp-derived FPP identifier to vary. If the threshold is missed, profile the candidate frame loop for remaining allocations and lookups, then record the cause before declaring the acceptance criterion met.
 
 **Routes and lifecycle.** Run a Wizard Direct Upload to a designated test FPP device and compare the transferred sequence to the equivalent local export. Verify progress and completion during normal export. Cancel a longer job after progress starts in the editor and Wizard and compare partial-file handling, UI state, and the next export with the baseline. After both a completed and a canceled export, play the test sequence in preview and on designated live outputs, then run it through the scheduler and check startup and completion. Record device availability and actual outcomes.
 
@@ -263,6 +263,16 @@ The user confirms a three-minute sequence, 150,000 channels, default controller 
 
 Milestone 3 validation (2026-12-17): `msbuild Vixen.sln -m -restore -t:Rebuild -p:Configuration=Release -p:Platform=x64 -p:PlatformTarget=x64 -v:m` succeeded with warnings. The first sandboxed attempt failed with locked output files and C++ FileTracker access restrictions; the user closed Vixen before the successful unrestricted retry. NuGet vulnerability checks reported network warnings. `dotnet test src/Vixen.Tests/Vixen.Tests.csproj -c Release --no-build --no-restore -p:Platform=x64 -p:SolutionDir=C:/Dev/Vixen-wt2/ --filter 'FullyQualifiedName~ExportWizard|FullyQualifiedName~SequenceExecutorLifecycleTests'` passed 51 tests, zero skipped. Rider inspections found no errors after nullable annotation warnings introduced by the change were addressed. Gortex change detection reported graph publication pending, so changed-symbol checks were unavailable. Candidate exports, timings, cancellation and playback remain to be observed. The candidate executable is `C:\Dev\Vixen-wt2\Release\Output\Vixen.exe` and the copied profile remains `C:\Dev\Vixen-wt2\baseline-50k-profile`.
 
+Candidate capture (2026-12-17): The user reports the same conditions and candidate files in `C:\Dev\VIX-4056-Baseline\Candidate`. FPP 2.6 compressed ran in 73.56, 73.12, 73.65 seconds (median 73.56; 44.94% below baseline median 133.59); uncompressed ran in 69.34, 70.60, 69.69 seconds (median 69.69; 46.09% below 129.27); the runs labelled 1.0 took 69.87, 69.38, 69.20 seconds (median 69.38; 47.57% below 132.33). Timing meets the 30% threshold but does not establish acceptance because exported content differs.
+
+SHA-256 comparison of corresponding files found different sequence files for every format. The uncompressed FPP file begins differing in the header at byte 24; its frame payload starting at byte 1972 also differs. The first payload difference is at file offset 161581, frame index 1, channel 9610: baseline 44, candidate 0. The three uncompressed baseline payload hashes agree with one another, as do the three candidate payload hashes, but the two groups disagree. Compressed FPP files differ in length (45,245,871 versus 45,261,058 bytes), and the files labelled 1.0 differ in length (45,245,871 versus 540,001,972 bytes), so investigate actual format options as well as frame data. Several matching network sidecars were byte-identical; some sidecars have different names or formats. The user confirmed no changes to the profile or sequence and subsequently supplied the reversed-controller Wizard outputs: its configuration matches byte for byte, while its sequence differs in length (45,468,309 versus 45,484,828 bytes). `Generated.tim` contains Twinkle effects, and `Twinkle.GenerateTwinkleData` calls random generators during rendering; this can explain differing frame data across application launches but does not prove all differences stem from randomness. Use a deterministic sequence to establish parity. Candidate progress, cancellation, playback, scheduler and direct upload observations remain unconfirmed. Preserve both directories and resolve the data discrepancy before declaring milestone 3 complete.
+
+Deterministic comparison (2026-12-17): The user created a one-minute sequence with Alternating, Pulse, and Set Level, and exported baseline files with the latest development build, reported equivalent to the branch starting code. Files are under `C:\Dev\VIX-4056-Baseline\Original-2` and `C:\Dev\VIX-4056-Baseline\Candidate-2`. SHA-256 shows the editor CSV, network XML, editor universe file, and reversed-controller Wizard universe JSON match byte for byte. A full byte comparison of the 180,001,004-byte uncompressed editor FSEQ and 97,409-byte compressed reversed-controller Wizard FSEQ found exactly five differing bytes in each, all at offsets 24–28. The existing `FSEQCompressedWriter.WriteFileHeader` populates offsets 24–31 from `DateTime.Now.Ticks` for an identifier, so these expected timestamp-dependent differences do not affect frame data; all other bytes, including compressed data, match. The user confirmed that this pre-existing timestamp-derived identifier is an expected difference in FSEQ comparisons. Other formats still lack deterministic comparisons, and candidate lifecycle and upload observations remain unconfirmed.
+
+Candidate lifecycle observations (2026-12-17): The user reports progress looked fine, cancellation worked in the Wizard and FPP upload, and partial files remained as in the baseline. Playback worked after successful exports from both routes and after Wizard cancellation. In the editor export dialog, closing during compressed FSEQ export caused the previously observed crash on a subsequent export; the user did not observe it when closing an uncompressed export, and using Stop allowed another export without a crash. These are observed differences in reproduction, not a proven cause. Updated [VIX-4060](https://vixenlights.atlassian.net/browse/VIX-4060) with the details. The user reports that completed candidate Direct Upload matched and the scheduler worked as before. Live lights are unavailable.
+
+Remaining deterministic format comparisons (2026-12-17): The user added Falcon Player Effect, Falcon Player Sequence, Helix, Vixen 2 Routine, and Vixen 2 Sequence to `Original-2` and `Candidate-2`. SHA-256 comparison confirms each of those five sequence files and their corresponding network or universe configuration files match byte for byte. All seven format entries have now been compared with the deterministic sequence; the previously documented FSEQ 2.6+ timestamp identifier is the sole observed exception to literal whole-file equality.
+
 Pre-change source evidence from `Export.ProcessExport`:
 
     commandList.AddRange(controller.Select(guid => _generator.State.GetCommandForOutput(guid)));
@@ -277,3 +287,17 @@ Pre-change source evidence from `Export.ProcessExport`:
 Revision (2026-12-17). Added a UI-free core exporter parity milestone at the user's request. The new assertions cover the production writer payload while every-format file comparisons remain the end-to-end check.
 
 Revision (2026-12-17). Recorded milestone 3 implementation, the duplicate-ID resolver, completed build and focused tests, and outstanding candidate application checks.
+
+Revision (2026-12-17). Recorded candidate timings and the reproducible frame payload mismatch; milestone 3 remains open pending investigation.
+
+Revision (2026-12-17). Recorded deterministic editor and reversed-controller Wizard comparisons, including the existing timestamp-derived FSEQ header differences.
+
+Revision (2026-12-17). Recorded candidate cancellation and playback observations and updated VIX-4060 with the narrower reproduction.
+
+Revision (2026-12-17). Recorded the user's confirmation that completed Direct Upload matched and the scheduler worked as before.
+
+Revision (2026-12-17). Recorded matching deterministic exports and sidecars for the five remaining formats.
+
+Revision (2026-12-17). Recorded the user's confirmation that preview works. The copied baseline profile is a temporary test fixture that the user intends to remove.
+
+Revision (2026-12-17). The user confirmed that the FPP timestamp identifier is an expected difference. Marked milestone 3 complete with live-light testing unavailable and the pre-existing cancellation bug tracked separately.
