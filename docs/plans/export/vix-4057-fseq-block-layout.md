@@ -10,8 +10,11 @@ A Vixen user exporting a long sequence for a large display to Falcon Player 2.6+
 
 - [x] (2026-12-17 21:41Z) Read VIX-4057 and the writer in Gortex, and evaluated the old and proposed arithmetic for the boundary cases.
 - [x] (2026-12-18) Synced the user-facing summary, scope, acceptance criteria, and validation guidance to VIX-4057; the issue was read back with the expected description and unchanged Accepted status. No normal export baseline was captured because Milestone 1 has no code or export work.
-- [ ] Add the regression tests and record the baseline failures.
-- [ ] Correct the writer, run Rider inspections, and verify export and playback.
+- [x] (2026-12-18) Added `FSEQCompressedWriterTests` with short-session block-table coverage and the planned `ComputeBlockLayout` theory. The pre-fix test run could not execute the new tests because the solution/test build was blocked by sandbox access errors in the C++/CLI FileTracker and NuGet vulnerability-service connectivity; the existing writer still contains the expected short-session underflow until Milestone 3.
+- [x] (2026-12-18) Corrected the writer; Release x64 test build succeeded, 17 focused tests and 1,283 full-suite tests passed. Compared normal compressed exports and inspected the overflow block table; the user confirmed both candidate files pass fsequtils testing and conversion.
+- [x] (2026-12-18) Compared compression-disabled normal exports and inspected compressed nine-frame baseline and candidate block tables.
+- [x] (2026-12-18) The user played the candidate fixed-test and nine-frame files on a test FPP instance without observed log errors. No lights or controllers were attached; hardware testing will not be performed.
+- [x] (2026-12-18) Rider `get_file_problems` reported no errors for the modified writer. Long overflow playback, seeking and final-frame verification remain unverified; peak memory measurement is deferred by user decision.
 - [ ] Record the observed results in Jira.
 
 ## Surprises & Discoveries
@@ -20,16 +23,19 @@ At 150,000 channels, 28,633 frames total 4,294,950,000 bytes, which fits in an u
 
 `WriteFileHeader` stores a timestamp-derived identifier in bytes 24–31. Those bytes vary between baseline exports. It also calculates the variable-header index from the actual map size while writing the advertised count saved during `OpenSession`. If layout and rollover disagree, players read inconsistent header fields. `_currentFrameInBlock` is currently `ushort`, which cannot reach some valid computed `uint` block lengths. Also, `CloseSession` currently finalizes even when no frames were written.
 
+The focused test assembly available before rebuilding did not contain `FSEQCompressedWriterTests`, so the filtered run reported zero matching tests. Rebuilding the test project was blocked before reaching the C# test compilation by `MSB4018`/`UnauthorizedAccessException` from the C++/CLI `FileTracker` tasks for `QMLibrary` and `LiquidFunWrapper`; restore also emitted blocked `NU1900` vulnerability-service warnings. The new layout theory therefore remains intentionally unresolved until Milestone 3 adds the helper.
+
 ## Decision Log
 
 - **2026-12-17, Codex.** Preserve the existing block-size heuristic for every unaffected layout. Widen the byte-count product and express the increment loop as its exact integer lower bound. Preserve the dedicated first block of up to ten frames.
 - **2026-12-17, Codex.** Write zero block entries and no channel payload for a zero-frame session. Its verification is structural and has no playback expectation. Write one block for 1–10 frames. Widen the per-block frame counter to support the same range as the layout calculation.
 - **2026-12-17, Codex.** Interpret byte compatibility as equality after masking the generated identifier for previously correct exports. Inputs whose layouts were wrong are expected to change. The 255-block limit is a cap, and the exact count comes from the chosen frame size and the number of frames actually needed.
 - **2026-12-17, Codex.** Keep the existing compression setting and FSEQ minor version. The compression-disabled path also uses the shared layout and currently writes block records while flagging data as uncompressed. A wider format cleanup would change normal export bytes and is outside this fix.
+- **2026-12-18, user.** Defer peak memory testing; file correctness takes priority. The test FPP instance has no lights or controllers attached, and its playback checks are the extent of real testing.
 
 ## Outcomes & Retrospective
 
-Analysis and planning are complete. The memory impact is inferred from the writer's `MemoryStream` and `ToArray()` usage. Milestone 1 is complete: VIX-4057 was updated and read back successfully; its status remains Accepted. No Vixen build, export, or FPP playback was run because this milestone has no code changes. Capture actual test, export, memory, and playback results during later implementation milestones.
+The writer fix builds and automated tests pass. Normal compressed exports match after masking the generated identifier; the corrected overflow export has the expected block table, and the user reports that fsequtils tests and converts both candidate files successfully. The user also reports playback of the normal and nine-frame candidate files on a test FPP instance without observed log errors; no lights or controllers were attached. Overflow playback and seeking are unverified, and peak memory testing is deferred by user decision. Rider `get_file_problems` reported no errors for the modified writer. Milestone 3 implementation and available validation are complete, subject to the recorded playback and memory limitations. Milestone 1 updated VIX-4057; its status remained Accepted.
 
 ## Context and Orientation
 
@@ -238,7 +244,17 @@ The tests use fresh temporary files and clean them up. Repeat exports with fresh
 
 ## Artifacts and Notes
 
-Issue and proposed acceptance criteria are tracked in [VIX-4057](https://vixenlights.atlassian.net/browse/VIX-4057). Record baseline and fixed hashes, the test totals, and FPP version and playback result here during implementation.
+Issue and proposed acceptance criteria are tracked in [VIX-4057](https://vixenlights.atlassian.net/browse/VIX-4057).
+
+On 2026-12-18 the Release x64 `Vixen_Tests` MSBuild command in Concrete Steps succeeded; the focused test command passed 17/17 and the full suite passed 1,283/1,283. Rider `get_file_problems` was invoked through the IDE dynamic tool executor with `errorsOnly false`. The writer has no errors, one warning on the existing untouched `_sparseRangeBlocks` collection, and weak warnings including style hints in the new helper. The test file initially had two warnings: an unused import and a redundant cast; both were removed. Its reinspection reports no errors or warnings, with weak style, naming, and allocation hints remaining. After these test edits, the Release x64 test-project build succeeded and all 17 focused tests passed.
+
+The user supplied master-based baseline and fixed-build candidate exports under `C:\Dev\VIX-4056-Baseline\Baseline\sequences` and `C:\Dev\VIX-4056-Baseline\Candidate\sequences`. The compressed normal exports each contain 97,409 bytes and, after clearing identifier bytes 24–31, both have SHA-256 `7E64D16C2B50506F28043EDBB4B01160F7A9A10921BB17079792F1BF31B976F4`.
+
+The compressed overflow fixture has 150,000 channels and 28,634 frames at 25 ms (11:55.850). The baseline has four block starts: 0, 10, 9,554, and 19,098. The candidate has 255 blocks, starting 0, 10, 123, and 236, with subsequent starts spaced 113 frames apart; its last block starts at 28,599 and holds 35 frames. All indexed lengths are nonzero and sum to the 1,280,055-byte payload. The user reports that FPP fsequtils tested and converted both candidate exports as readable; its version was not recorded. FPP playback and seeking, including the final frame, and peak export memory remain unverified.
+
+The compression-disabled normal exports each contain 180,001,004 bytes and, after clearing bytes 24–31, both have SHA-256 `C2A1367D6AF7C32A611757F1B2954280F31443430734CA1C3F62B8E167948DAA`. Both report 150,000 channels, 1,200 frames at 50 ms, and compression flag zero.
+
+The compressed nine-frame candidate reports 150,000 channels, nine frames at 50 ms, and one block starting at frame zero; its 129-byte indexed length matches the complete payload. The baseline advertises 255 blocks even though its variable-header index indicates one actual block entry, demonstrating the short-session header regression. The user played the candidate nine-frame file and the normal fixed-test file on a test FPP instance with no observed log errors. No lights or controllers were attached. Playback or seeking of the overflow fixture, including its final frame, has not been reported. Peak memory measurement is deferred at the user's direction.
 
 ## Interfaces and Dependencies
 

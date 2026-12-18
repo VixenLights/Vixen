@@ -12,7 +12,7 @@ namespace Vixen.Export
 		private const byte VMinor = 0;
 		private const byte VMajor = 2;
 		private const ushort FixedHeaderLength = 32;
-		private const double V2FseqOutCompressionBlockSize = 64 * 1024; // 64KB blocks
+		private const ulong V2FseqOutCompressionBlockSize = 64 * 1024; // 64KB blocks
 
 		//Working fields
 		private uint _offsetToChannelData;
@@ -22,7 +22,7 @@ namespace Vixen.Export
 		private byte _numberCompressionBlocks;
 		private readonly byte _numberSparseRanges = 0;
 		private uint _currentFrame;
-		private ushort _currentFrameInBlock;
+		private uint _currentFrameInBlock;
 		private ushort _currentBlock;
 		private uint _blockStartFrame;
 		private readonly List<VariableHeader> _variableHeaders;
@@ -210,7 +210,10 @@ namespace Vixen.Export
 				_outfs = File.Create(fileName, numChannels * 2, FileOptions.None);
 				_dataOut = new BinaryWriter(_outfs);
 				_dataOut.Write(new Byte[headerLength]);
-				InitStream();
+				if (_numberFrames != 0)
+				{
+					InitStream();
+				}
 			}
 			catch (Exception e)
 			{
@@ -307,9 +310,13 @@ namespace Vixen.Export
 		}
 
 		/// <inheritdoc />
+		/// <remarks>An empty session writes a header without any blocks.</remarks>
 		public override void CloseSession()
 		{
-			ChangeBlock();
+			if (_numberFrames != 0)
+			{
+				ChangeBlock(last: true);
+			}
 			try
 			{
 				_dataOut.Seek(0, SeekOrigin.Begin);
@@ -334,41 +341,34 @@ namespace Vixen.Export
 
 		private uint ComputeMaxBlockCount()
 		{
-			ulong size = _channelsPerFrame * _numberFrames;
-			var numberBlocks = Math.Ceiling(size / V2FseqOutCompressionBlockSize);
-			
-			if (numberBlocks > 255)
+			return ComputeBlockLayout(_channelsPerFrame, _numberFrames, out _framesPerBlock);
+		}
+
+		/// <summary>Computes the block count and tail block size for a sequence.</summary>
+		/// <param name="channelsPerFrame">The number of channels per frame.</param>
+		/// <param name="numberFrames">The number of frames.</param>
+		/// <param name="framesPerBlock">When this method returns, contains the tail block size, or zero for an empty sequence. This parameter is treated as uninitialized.</param>
+		/// <returns>The number of blocks, or zero for an empty sequence.</returns>
+		/// <remarks>The first block contains at most ten frames.</remarks>
+		internal static uint ComputeBlockLayout(uint channelsPerFrame, uint numberFrames, out uint framesPerBlock)
+		{
+			if (numberFrames == 0)
 			{
-				numberBlocks = 255;
+				framesPerBlock = 0;
+				return 0;
 			}
-			else if(numberBlocks < 1)
+			if (numberFrames <= 10)
 			{
-				numberBlocks = 1;
-			}
-
-			_framesPerBlock = (uint) (_numberFrames / numberBlocks);
-
-			if (_framesPerBlock < 10)
-			{
-				_framesPerBlock = 10;
-			}
-
-			var frameCount = _numberFrames - 10;  //peel off ten frames that we will put in the first block
-			numberBlocks = Math.Ceiling(frameCount / (double)_framesPerBlock);
-
-			while (numberBlocks > 254)
-			{
-				_framesPerBlock++;
-				numberBlocks = Math.Ceiling(frameCount / (double)_framesPerBlock);
+				framesPerBlock = 10;
+				return 1;
 			}
 
-			// first block is going to be smaller and special so add one for it
-			if(numberBlocks < 255)
-			{
-				numberBlocks++;
-			}
-
-			return (uint)numberBlocks;
+			ulong size = (ulong)channelsPerFrame * numberFrames;
+			ulong estimatedBlocks = Math.Clamp((size + V2FseqOutCompressionBlockSize - 1) / V2FseqOutCompressionBlockSize, 1UL, 255UL);
+			ulong remaining = numberFrames - 10u;
+			ulong initialFramesPerBlock = Math.Max(10UL, numberFrames / estimatedBlocks);
+			framesPerBlock = (uint)Math.Max(initialFramesPerBlock, (remaining + 253UL) / 254UL);
+			return 1u + (uint)((remaining + framesPerBlock - 1UL) / framesPerBlock);
 		}
 	}
 }
