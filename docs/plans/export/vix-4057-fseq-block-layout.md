@@ -15,7 +15,7 @@ A Vixen user exporting a long sequence for a large display to Falcon Player 2.6+
 - [x] (2026-12-18) Compared compression-disabled normal exports and inspected compressed nine-frame baseline and candidate block tables.
 - [x] (2026-12-18) The user played the candidate fixed-test and nine-frame files on a test FPP instance without observed log errors. No lights or controllers were attached; hardware testing will not be performed.
 - [x] (2026-12-18) Rider `get_file_problems` reported no errors for the modified writer. Long overflow playback, seeking and final-frame verification remain unverified; peak memory measurement is deferred by user decision.
-- [ ] Record the observed results in Jira.
+- [x] (2026-12-18) Updated the single VIX-4057 validation comment with the Release x64 build and test totals, normal-export comparison hashes, overflow block-table result, and the remaining memory and overflow-playback limitations; read back comment 40697 successfully.
 
 ## Surprises & Discoveries
 
