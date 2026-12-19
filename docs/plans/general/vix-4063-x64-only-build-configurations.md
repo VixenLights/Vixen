@@ -14,13 +14,15 @@ After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offer
 - [x] (2026-12-19) Resolved three blocking ambiguities with the user (the Deploy configuration, the vendored Vamp SDK projects, and the x86 bundle packages); see Decision Log.
 - [x] (2026-12-19) Milestone 1: Sync VIX-4063 description with the final requirements, acceptance criteria, and test plan.
 - [x] (2026-12-19) Milestone 2: Removed non-x64 solution configurations and centralized platform properties. Release x64 command-line rebuild succeeded. User confirmed Rider lists only Debug, Deploy, and Release with x64, all three build, Deploy builds the installer, and no architecture errors were observed. Rider could not inspect `src/Directory.Build.props` because it is not included in a project.
-- [ ] Milestone 3: Remove `Win32` configurations from the three in-solution C++ projects and centralize `PlatformToolset`.
+- [x] (2026-12-19) Milestone 3: Removed Win32 configurations and centralized the C++ toolset. Debug and Release x64 command-line rebuilds succeeded; all three projects evaluate to v145 and default to x64. Rider inspections found no problems. User confirmed that Rider property pages show only Debug/Release x64 and inherited toolset v145 for all three projects.
 - [ ] Milestone 4: Remove x86 from the WiX v5 installer and bundle projects and sources.
 - [ ] Milestone 5: Update CI and developer documentation (`compile_test.yml`, `AGENTS.md`, `README.md`, `Installer/README.md`).
 - [ ] Milestone 6: End-to-end validation (Debug, Release, and Deploy builds, unit tests, binary architecture check, installer smoke test).
 - [ ] Milestone 7: Final VIX-4063 description adjustments and validation comment.
 
 ## Surprises & Discoveries
+
+- Observation (Milestone 3 baseline): QMLibrary's x64 configuration groups set `WholeProgramOptimization=true`, while its compiler settings set it to `false` and its linker sets `LinkTimeCodeGeneration=Default`. Box2D and LiquidLiquidFunWrapper do not enable `/GL`. Preserve these settings.
 
 - Observation: The issue asks for only `Debug|x64` and `Release|x64`, but the solution also has a `Deploy` configuration that is deliberate and load-bearing. It is the only solution configuration that builds `Vixen.Installer` and `Vixen.DeployBundle`, and it maps every other project to `Release|x64`.
   Evidence: `.github/workflows/release_build.yml` line 143 runs `msbuild Vixen.sln ... -p:Configuration=Deploy -p:Platform=x64`, and `Installer/README.md` line 14 says "The solution will only build the installer projects when the Configuration is Deploy." A configuration-mapping scan of `Vixen.sln` found the two `.wixproj` projects to be the only ones without a `Build.0` entry under `Debug|x64` and `Release|x64`.
