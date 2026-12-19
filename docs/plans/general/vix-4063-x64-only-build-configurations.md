@@ -13,7 +13,7 @@ After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offer
 - [x] (2026-12-19) Read VIX-4063 and the linked VIX-4061 (WiX v7 upgrade, out of scope), surveyed `Vixen.sln`, all `Directory.Build.props` files, 157 `.csproj`, 7 `.vcxproj`, 2 `.wixproj`, the `.wxs`/`.wxi` sources, the four GitHub workflows, `README.md`, `Installer/README.md`, and `AGENTS.md`.
 - [x] (2026-12-19) Resolved three blocking ambiguities with the user (the Deploy configuration, the vendored Vamp SDK projects, and the x86 bundle packages); see Decision Log.
 - [x] (2026-12-19) Milestone 1: Sync VIX-4063 description with the final requirements, acceptance criteria, and test plan.
-- [ ] Milestone 2: Remove `x86`/`Any CPU` from `Vixen.sln` and centralize the managed x64 settings in `src/Directory.Build.props`.
+- [x] (2026-12-19) Milestone 2: Removed non-x64 solution configurations and centralized platform properties. Release x64 command-line rebuild succeeded. User confirmed Rider lists only Debug, Deploy, and Release with x64, all three build, Deploy builds the installer, and no architecture errors were observed. Rider could not inspect `src/Directory.Build.props` because it is not included in a project.
 - [ ] Milestone 3: Remove `Win32` configurations from the three in-solution C++ projects and centralize `PlatformToolset`.
 - [ ] Milestone 4: Remove x86 from the WiX v5 installer and bundle projects and sources.
 - [ ] Milestone 5: Update CI and developer documentation (`compile_test.yml`, `AGENTS.md`, `README.md`, `Installer/README.md`).

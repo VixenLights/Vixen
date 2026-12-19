@@ -21,6 +21,19 @@
 		<Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
 	</PropertyGroup>
 	<PropertyGroup>
+		<!-- Vixen builds for 64-bit Windows only (VIX-4063). Default the platform
+		     when a project is built directly without -p:Platform. -->
+		<Platform Condition="'$(Platform)' == ''">x64</Platform>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<Platforms>x64</Platforms>
+		<PlatformTarget>x64</PlatformTarget>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.vcxproj'">
+		<!-- Single source of truth for the Visual C++ toolset used by all in-solution C++ projects. -->
+		<PlatformToolset>v145</PlatformToolset>
+	</PropertyGroup>
+	<PropertyGroup>
 		<Title>Vixen</Title>
 		<Authors>Vixen Team</Authors>
 		<Copyright>2023 Vixen Team</Copyright>
@@ -36,6 +49,6 @@
 		<BaseOutputPath>$(SolutionDir)$(Configuration)\Output</BaseOutputPath>
 		<OutputPath>$(BaseOutputPath)</OutputPath>
 		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-		<Platforms>x86;x64</Platforms>
+
 	</PropertyGroup>
 </Project>
