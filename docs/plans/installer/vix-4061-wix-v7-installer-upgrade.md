@@ -16,7 +16,7 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 - [x] (2026-12-19) Verified external facts: WiX v7 EULA mechanics, current WiX 7.0.x package versions on nuget.org, the pinned Visual C++ download URL, size, SHA-512, and signature, and the local MSVC toolset version. See Surprises & Discoveries and Artifacts and Notes.
 - [x] (2026-12-19) Resolved blocking decisions with the user (EULA recording, Visual C++ pin version, ASP.NET detection fix, Staging naming left alone, evidence location). See Decision Log.
 - [x] (2026-12-19) Milestone 1: Sync the VIX-4061 description with final requirements, acceptance criteria, and test plan. Description written via editJiraIssue and read back to confirm; status left at In Progress.
-- [ ] Milestone 2: Capture the WiX v5 baseline bundle and its extracted evidence (no repository changes).
+- [x] (2026-12-19) Milestone 2: Capture the WiX v5 baseline bundle and its extracted evidence (no repository changes). Baseline 0.0.1 built on branch `VIX-4061` at `master` 3a1241963; evidence in `%USERPROFILE%\VixenEvidence\vix-4061\v5`.
 - [ ] Milestone 3: Upgrade the toolset to WiX v7 with recorded EULA acceptance (Visual C++ still embedded).
 - [x] (2026-12-19) Revised the plan at the user's request: the sandbox installs prerequisites from the bundle's own declarations, and the .NET prerequisites move to 10.0.16. Also corrected the signer check in the verification script.
 - [ ] Milestone 4: Replace the embedded Visual C++ redistributable with the pinned external download, update .NET to 10.0.16, fix ASP.NET Core detection, add the prerequisite verification and install script, and make the sandbox install from the bundle sources.
@@ -58,6 +58,11 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 
 - Observation: The .NET runtime installers are Authenticode-signed with the subject `CN=.NET, O=Microsoft Corporation, L=Redmond, S=Washington, C=US`, not `CN=Microsoft Corporation, ...` like the Visual C++ redistributable. A signer check written as `Subject -like 'CN=Microsoft Corporation,*'` would wrongly fail both .NET packages. The verification script therefore checks the organization field (`O=Microsoft Corporation`) of a valid signature.
   Evidence: `Get-AuthenticodeSignature` on `windowsdesktop-runtime-10.0.16-win-x64.exe` and `aspnetcore-runtime-10.0.16-win-x64.exe`, 2026-12-19.
+
+- Observation (M2): `msiexec /a` against the MSI copied into the evidence root fails with 1603 (Error 1311, source file `cab1.cab` not found). The MSI's payload cabinet is written next to the MSI inside `extract\WixAttachedContainer\`. Running the administrative install from that folder succeeds (exit 0, 663 files, about 163 MB). The copied MSI has the same SHA-256 as the extracted one.
+  Evidence: `msiexec-admin.log` in the evidence folder (first failing run, then successful rerun from `extract\WixAttachedContainer`).
+
+- Observation (M2): The v5 baseline bundle is 67,999,729 bytes, SHA-256 `F4F0303553EE6389894B75F182A9D04EF27096A139DC74F1E4397426C9D32B79`. `wix burn extract` with the WiX 7.0.1 CLI reads the v5 bundle without problems, so no WiX 5 side-by-side install was needed. Its manifest (`ba\manifest.xml`, `EngineVersion="5.0.0.0"`) embeds `VC_redist.x64.exe` (18,558,944 bytes, `Packaging="embedded"`). The .NET 10.0.3 Desktop and ASP.NET Core packages are external, and the `aspnetcore` package has `ASP_NET_VER >= v10.0.3`. Also, the MSI is only 315,773 bytes, and the rest of the payload sits in `cab1.cab` (47,679,244 bytes).
 
 - Observation: The `VIX-4059` branch (worktree `C:\Dev\Vixen-wt2`, 6 commits ahead of and 8 behind `master` on 2026-12-19) changes no installer, packaging, props, or workflow files. Its only changes are documentation under `docs/`. A rebase of VIX-4061 work onto or into it should not conflict in installer files. Its `docs/licensing/audit.md` section "Planned x64-only installer for SignPath review" records the old 14.50.35719 values, so the VIX-4059 owner must update it after the rebase (Milestone 7).
 
