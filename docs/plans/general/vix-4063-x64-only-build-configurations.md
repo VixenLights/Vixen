@@ -6,7 +6,7 @@ This ExecPlan is a living document. The sections `Progress`, `Surprises & Discov
 
 Vixen ships only as a 64-bit Windows application, but its build files still describe three processor targets: `x86` (32-bit), `Any CPU` (a .NET-only "runs anywhere" target), and `x64` (64-bit). The extra targets are never shipped. Their only effects are that developers see confusing choices in the IDE configuration dropdown, new projects get wrongly mapped, and a build can pick a non-64-bit combination by accident. A mismatch makes the process fail at run time with `BadImageFormatException`, because a 64-bit process cannot load 32-bit native code.
 
-After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offers only `Debug | x64`, `Release | x64`, and `Deploy | x64`. Every project builds for `x64`, and building a single project directly from the command line without naming a platform still produces 64-bit output. The installer projects keep the existing WiX v5 toolset. They now produce only a 64-bit MSI and bundle, and the bundle refuses to run on 32-bit Windows with a clear message instead of trying to install 32-bit runtimes. To see it working, open the solution and look at the configuration dropdown, run the three command-line builds listed under Validation and Acceptance, and run the output-architecture check script. Every Vixen-built binary should report `x64`.
+After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offers only `Debug | x64`, `Release | x64`, and `Deploy | x64`. Every project builds for `x64`, and building a single project directly from the command line without naming a platform still produces 64-bit output. The installer projects keep the existing WiX v5 toolset. They now produce only a 64-bit MSI and bundle, and the x64 bundle cannot run on 32-bit Windows. A custom 32-bit rejection message is not provided. To see it working, open the solution and look at the configuration dropdown, run the three command-line builds listed under Validation and Acceptance, and run the output-architecture check script. Every Vixen-built binary should report `x64`.
 
 ## Progress
 
@@ -15,12 +15,14 @@ After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offer
 - [x] (2026-12-19) Milestone 1: Sync VIX-4063 description with the final requirements, acceptance criteria, and test plan.
 - [x] (2026-12-19) Milestone 2: Removed non-x64 solution configurations and centralized platform properties. Release x64 command-line rebuild succeeded. User confirmed Rider lists only Debug, Deploy, and Release with x64, all three build, Deploy builds the installer, and no architecture errors were observed. Rider could not inspect `src/Directory.Build.props` because it is not included in a project.
 - [x] (2026-12-19) Milestone 3: Removed Win32 configurations and centralized the C++ toolset. Debug and Release x64 command-line rebuilds succeeded; all three projects evaluate to v145 and default to x64. Rider inspections found no problems. User confirmed that Rider property pages show only Debug/Release x64 and inherited toolset v145 for all three projects.
-- [ ] Milestone 4: Remove x86 from the WiX v5 installer and bundle projects and sources.
+- [x] (2026-12-19) Milestone 4: Removed x86 from the WiX v5 installer and bundle projects and sources. Deploy x64 rebuild succeeded and produced the Test bundle; cleanup search and Rider inspections passed. Installer smoke testing remains in Milestone 6. The unreachable custom 32-bit OS check was subsequently removed at the user's request.
 - [ ] Milestone 5: Update CI and developer documentation (`compile_test.yml`, `AGENTS.md`, `README.md`, `Installer/README.md`).
 - [ ] Milestone 6: End-to-end validation (Debug, Release, and Deploy builds, unit tests, binary architecture check, installer smoke test).
 - [ ] Milestone 7: Final VIX-4063 description adjustments and validation comment.
 
 ## Surprises & Discoveries
+
+- Observation (Milestone 4 follow-up): The built Burn executable's PE machine is `0x8664` (x64), so 32-bit Windows cannot start it to display a `bal:Condition` message. Passing `VersionNT64=""` on a 64-bit Sandbox does not override the built-in OS detection.
 
 - Observation (Milestone 3 baseline): QMLibrary's x64 configuration groups set `WholeProgramOptimization=true`, while its compiler settings set it to `false` and its linker sets `LinkTimeCodeGeneration=Default`. Box2D and LiquidLiquidFunWrapper do not enable `/GL`. Preserve these settings.
 
@@ -54,9 +56,9 @@ After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offer
   Rationale: They are upstream third-party sources that are not part of the solution and are never built. Keeping them byte-identical to upstream makes future SDK updates a straight copy.
   Date/Author: 2026-12-19, user on recommendation from Claude.
 
-- Decision: Remove the x86 chained packages (the .NET Desktop runtime, the ASP.NET Core runtime, and the VC++ redistributable with its x86 product search) from the WiX v5 bundle. Add a bundle-level `bal:Condition` that blocks installation on a non-64-bit OS with a clear message. Delete the now-unreferenced `Installer/Redist/VC_redist.x86.exe`.
-  Rationale: The application payload is 64-bit only, so the x86 runtimes are dead weight. Without them, a 32-bit OS would get a confusing failure. An explicit launch condition gives a clear message instead.
-  Date/Author: 2026-12-19, user on recommendation from Claude.
+- Decision: Remove the x86 chained packages (the .NET Desktop runtime, the ASP.NET Core runtime, and the VC++ redistributable with its x86 product search) and delete `Installer/Redist/VC_redist.x86.exe`. Remove the initially added bundle-level 32-bit OS condition and do not provide a custom rejection message.
+  Rationale: The x64 Burn executable cannot start on 32-bit Windows, so the condition cannot display its message there. Vixen does not support x86, and building a separate 32-bit bootstrapper solely for the message is not worth the effort.
+  Date/Author: 2026-12-19, user (Jeff Uchitjil).
 
 - Decision: Do not upgrade WiX. Keep `WixToolset.Sdk/5.0.0`, the `http://wixtoolset.org/schemas/v4/wxs` namespaces (WiX v5 still uses the v4 schema URIs), and the extension package versions in `Directory.Packages.props`.
   Rationale: The WiX v7 upgrade is VIX-4061, which depends on this issue.
@@ -129,7 +131,7 @@ Call `mcp__atlassian__editJiraIssue` with `cloudId: "vixenlights.atlassian.net"`
     1. **Solution (`Vixen.sln`):** Remove all `Any CPU` and `x86` solution configurations. Keep exactly `Debug|x64`, `Release|x64`, and `Deploy|x64`. `Deploy|x64` stays because it is the only configuration that builds the installer projects (it maps every other project to `Release|x64`). Every project maps to its x64 configuration.
     2. **Centralized properties (`src/Directory.Build.props`):** Default `Platform` to `x64` for all projects. For `.csproj`, set `Platforms` and `PlatformTarget` to `x64` (replacing `x86;x64`). For `.vcxproj`, set `PlatformToolset` to `v145`. No `.csproj` currently contains platform overrides, so none need editing.
     3. **C++ projects (`Box2D`, `LiquidLiquidFunWrapper`, `QMLibrary`):** Remove the `Win32` project configurations and every `Win32`-conditioned group or metadata. Remove the per-configuration `PlatformToolset` so the value comes from the props file. Keep the x64 settings unchanged, including the `WIN32` preprocessor macro and current optimization settings.
-    4. **WiX v5 installer:** Remove the x86 `OutputName` groups from both `.wixproj` files. Remove the x86 .NET Desktop, ASP.NET Core, and VC++ redistributable packages from the bundle. Add a bundle condition that blocks 32-bit Windows with a clear message. Use `ProgramFiles64Folder` consistently. Delete the unreferenced `Installer/Redist/VC_redist.x86.exe`.
+    4. **WiX v5 installer:** Remove the x86 `OutputName` groups from both `.wixproj` files. Remove the x86 .NET Desktop, ASP.NET Core, and VC++ redistributable packages from the bundle. Use `ProgramFiles64Folder` consistently. Delete the unreferenced `Installer/Redist/VC_redist.x86.exe`.
     5. **CI & docs:** Make `compile_test.yml` pass `-p:Platform=x64`. Update `AGENTS.md`, `README.md`, and `Installer/README.md` to describe x64-only builds.
 
     ## Acceptance Criteria
@@ -252,7 +254,7 @@ STOP HERE for manual review and commit execution before proceeding.
 
 Target Model Tier: Mid-Reasoning
 
-Scope: both WiX projects describe only x64. The bundle chains only x64 prerequisites and blocks 32-bit Windows. No WiX version, SDK, extension, or namespace changes.
+Scope: both WiX projects describe only x64. The x64 bundle chains only x64 prerequisites; 32-bit Windows cannot run the bundle. No WiX version, SDK, extension, or namespace changes.
 
 In `src/Vixen.Installer/Vixen.Installer.wixproj`, delete the three `<PropertyGroup>` blocks conditioned on `'$(Environment)|$(Platform)'=='Test|x86'`, `'Staging|x86'`, and `'Production|x86'`. Leave the x64 blocks exactly as they are, including the `Staging` name (see Surprises & Discoveries). In `src/Vixen.DeployBundle/Vixen.DeployBundle.wixproj`, delete the three blocks conditioned on `'Test|x86'`, `'Development|x86'`, and `'Production|x86'`. `PublishFolder=$(SolutionDir)$(Configuration)\Output` already points at the shared x64 output, and there are no `bin\x86` paths to fix.
 
@@ -260,11 +262,7 @@ In `src/Vixen.DeployBundle/VCRedistPackage.wxs`, delete the `<util:ProductSearch
 
 In `src/Vixen.DeployBundle/NetCorePackage.wxs` and `src/Vixen.DeployBundle/ASPNetCorePackage.wxs`, delete the second `ExePackage` in each, the one whose `DisplayName` ends in `(x86)` and whose `InstallCondition` is `NOT VersionNT64`, together with its `ExePackagePayload` and `ExitCode` children. Leave the x64 packages and the `DotNetCoreSearch` elements unchanged, including the pre-existing `MajorVersion="6"`.
 
-In `src/Vixen.DeployBundle/VixenBundles.wxs`, change `Value="[ProgramFiles6432Folder]$(var.Manufacturer)\$(var.Name)"` to `Value="[ProgramFiles64Folder]$(var.Manufacturer)\$(var.Name)"`. Then add this element as the first child of `<Bundle>`, before the first `<Variable>`:
-
-    <bal:Condition Message="Vixen requires a 64-bit version of Windows." Condition="VersionNT64" />
-
-The `bal` namespace is already declared on the root `Wix` element, and `WixToolset.Bal.wixext` is already referenced. In `src/Vixen.Installer/VixenFolders.wxs`, change `<StandardDirectory Id="ProgramFiles6432Folder">` to `<StandardDirectory Id="ProgramFiles64Folder">`. For a 64-bit package both names resolve to `C:\Program Files`, so the install location and upgrades are unaffected.
+In `src/Vixen.DeployBundle/VixenBundles.wxs`, change `Value="[ProgramFiles6432Folder]$(var.Manufacturer)\$(var.Name)"` to `Value="[ProgramFiles64Folder]$(var.Manufacturer)\$(var.Name)"`. Do not add a 32-bit OS launch condition: the x64 bundle cannot start on a 32-bit OS. In `src/Vixen.Installer/VixenFolders.wxs`, change `<StandardDirectory Id="ProgramFiles6432Folder">` to `<StandardDirectory Id="ProgramFiles64Folder">`. For a 64-bit package both names resolve to `C:\Program Files`, so the install location and upgrades are unaffected.
 
 Confirm cleanup:
 
@@ -313,7 +311,7 @@ Use a real fenced code block for the six lines in `AGENTS.md`, matching the exis
 
 In `README.md` line 61, replace "We no longer actively support x86 builds." with "Vixen builds for 64-bit Windows (x64) only."
 
-In `Installer/README.md`, in the `Configuration` bullet (line 18), change the typo "rwo" to "two". Change the first `Platform` bullet (line 19) to "Platform - Always x64. The solution has no other platforms." Delete the duplicate `Platform` bullet at line 23. Add a sentence to the Overview stating that the bundle installs only on 64-bit Windows and shows "Vixen requires a 64-bit version of Windows." otherwise.
+In `Installer/README.md`, in the `Configuration` bullet (line 18), change the typo "rwo" to "two". Change the first `Platform` bullet (line 19) to "Platform - Always x64. The solution has no other platforms." Delete the duplicate `Platform` bullet at line 23. Add a sentence to the Overview stating that the bundle installs only on 64-bit Windows.
 
 Finally, search the repository for leftovers, excluding build output, vendored sources, and plan history:
 
@@ -364,7 +362,7 @@ Next, check the binary architectures. The script uses `System.Reflection.Portabl
 
 Expected: the group table shows only `x64` and `AnyCPU-IL`, and both the "Non-x64 Vixen binaries" and "Bad binaries" lists are empty. Paste the group table into Artifacts and Notes. If a third-party binary is flagged `BAD`, record its name and package in Surprises & Discoveries. It is a pre-existing package issue, not something this plan introduced, but the user must decide on it.
 
-Then run the installer smoke test on a 64-bit Windows machine or VM where Vixen is not installed; Windows Sandbox is fine. Run `Vixen-Test-0.0.0-Setup-64bit.exe`. Confirm it installs to `C:\Program Files\Vixen Lights\Vixen Test`, launches Vixen, and that the Start-menu and desktop shortcuts work. Inside Vixen, create or open a sequence in the Timed Sequence Editor and add and render a Liquid effect (this loads `LiquidLiquidFunWrapper.dll` and Box2D). Then run a QM-based audio analysis on an audio file, such as beat/bar detection from the editor's audio analysis tools (this loads `QMLibrary.dll`). Neither action may raise `BadImageFormatException` or a "could not load file or assembly" error. Uninstall from Settings → Apps and confirm the folder is removed. Testing the 32-bit-OS condition needs a 32-bit Windows 10 VM. If none is available, record that it was skipped and confirm instead that the condition is present in the bundle: `bal:Condition` appears in the built bundle's `.wixpdb` or in `git diff`.
+Then run the installer smoke test on a 64-bit Windows machine or VM where Vixen is not installed; Windows Sandbox is fine. Run `Vixen-Test-0.0.0-Setup-64bit.exe`. Confirm it installs to `C:\Program Files\Vixen Lights\Vixen Test`, launches Vixen, and that the Start-menu and desktop shortcuts work. Inside Vixen, create or open a sequence in the Timed Sequence Editor and add and render a Liquid effect (this loads `LiquidLiquidFunWrapper.dll` and Box2D). Then run a QM-based audio analysis on an audio file, such as beat/bar detection from the editor's audio analysis tools (this loads `QMLibrary.dll`). Neither action may raise `BadImageFormatException` or a "could not load file or assembly" error. Uninstall from Settings → Apps and confirm the folder is removed. No custom 32-bit OS rejection message is provided; the x64 bundle cannot run on 32-bit Windows.
 
 Finally, confirm in Rider that the configuration dropdown lists exactly `Debug | x64`, `Deploy | x64`, and `Release | x64`. After the branch is pushed (by the user), confirm that the `compile_test`, `unit_tests`, and (if run) `release_build` workflows pass.
 
@@ -378,7 +376,7 @@ Target Model Tier: Low-Reasoning / Fast
 
 Scope: make VIX-4063 reflect what was actually delivered, and record the evidence. This milestone changes no repository files.
 
-If any decision changed during Milestones 2–6 (for example the `VixenPlatformToolset` fallback, or a skipped 32-bit test), update the matching lines of the description from Milestone 1 using `mcp__atlassian__editJiraIssue` (`cloudId: "vixenlights.atlassian.net"`, `issueIdOrKey: "VIX-4063"`, `contentFormat: "markdown"`). Then add one comment with `mcp__atlassian__addOrEditJiraIssueComment` (`cloudId: "vixenlights.atlassian.net"`, `issueIdOrKey: "VIX-4063"`, `contentFormat: "markdown"`). Fill the angle-bracket placeholders from Milestone 6's Artifacts and Notes:
+If any decision changed during Milestones 2–6 (for example the `VixenPlatformToolset` fallback, or removal of the custom 32-bit OS message), update the matching lines of the description from Milestone 1 using `mcp__atlassian__editJiraIssue` (`cloudId: "vixenlights.atlassian.net"`, `issueIdOrKey: "VIX-4063"`, `contentFormat: "markdown"`). Then add one comment with `mcp__atlassian__addOrEditJiraIssueComment` (`cloudId: "vixenlights.atlassian.net"`, `issueIdOrKey: "VIX-4063"`, `contentFormat: "markdown"`). Fill the angle-bracket placeholders from Milestone 6's Artifacts and Notes:
 
     ## Validation results
 
@@ -388,7 +386,7 @@ If any decision changed during Milestones 2–6 (for example the `VixenPlatformT
 
     **Binary architecture check (Release\Output):** <x64 count> x64, <AnyCPU-IL count> IL-only AnyCPU, 0 bad. All Vixen.*, Module.*, QMLibrary and LiquidLiquidFunWrapper binaries are x64.
 
-    **Installer:** `Vixen-Test-0.0.0-Setup-64bit.exe` built with WiX v5 (no upgrade). Installed on <OS/VM>, launched, Liquid effect rendered, QM audio analysis ran, uninstalled cleanly. 32-bit OS block: <tested on ... / not tested — condition verified in source>.
+    **Installer:** `Vixen-Test-0.0.0-Setup-64bit.exe` built with WiX v5 (no upgrade). Installed on <OS/VM>, launched, Liquid effect rendered, QM audio analysis ran, uninstalled cleanly. The bundle is x64 and has no custom 32-bit OS rejection message.
 
     **IDE:** Configuration list shows Debug | x64, Deploy | x64, Release | x64 only.
 
@@ -422,16 +420,22 @@ Pre-change survey (2026-12-19):
     Projects not built in Debug|x64 and Release|x64: Vixen.Installer, Vixen.DeployBundle (Deploy only, by design)
     .csproj with PlatformTarget / Platforms / Prefer32Bit / x86 / AnyCPU conditions: 0
 
+Milestone 4 validation (2026-12-19): `msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Deploy -p:Platform=x64 -v:m -fl -flp:logfile=Release\vix-4063-m4.log` succeeded and generated `Release\Setup\Test\Vixen-Test-0.0.0-Setup-64bit.exe`. The log contains no MSB3270, MSB3276, WIX0103, or WIX0094. NuGet vulnerability checks reported NU1900 network warnings, and WiX reported WIX1076 ICE60. The planned WiX cleanup search returned no matches; Rider reported no problems in the seven edited WiX files. The initial sandboxed build failed on network access and C++ tool execution; the subsequent rebuild succeeded with elevated execution. The user reports that the installer works as expected in Windows Sandbox (2026-12-19). The user also reports a simple application smoke test with no issues. The specific native-component and uninstall smoke-test details have not been confirmed. The custom 32-bit OS condition was subsequently removed because the x64 bundle cannot run on 32-bit Windows.
+
 Fill in the Milestone 6 build results, test count, and architecture-check table here.
 
 ## Interfaces and Dependencies
 
 There are no C# API changes. The build surface at the end of the plan:
 
-`src/Directory.Build.props` defines `Platform` (default `x64` when empty, for all project types), `Platforms=x64` and `PlatformTarget=x64` (for `.csproj` only), and `PlatformToolset=v145` (for `.vcxproj` only; or `VixenPlatformToolset` if the Milestone 3 fallback was needed). `Vixen.sln` defines exactly the solution configurations `Debug|x64`, `Release|x64`, and `Deploy|x64`. Each C++ project defines exactly the `ProjectConfiguration` items `Debug|x64` and `Release|x64`. The WiX projects stay on `WixToolset.Sdk/5.0.0` with `WixToolset.Bal.wixext`, `WixToolset.Netfx.wixext`, and `WixToolset.Util.wixext` at their current central versions in `Directory.Packages.props`. The bundle's `<Bundle>` element contains `<bal:Condition Message="Vixen requires a 64-bit version of Windows." Condition="VersionNT64" />`.
+`src/Directory.Build.props` defines `Platform` (default `x64` when empty, for all project types), `Platforms=x64` and `PlatformTarget=x64` (for `.csproj` only), and `PlatformToolset=v145` (for `.vcxproj` only; or `VixenPlatformToolset` if the Milestone 3 fallback was needed). `Vixen.sln` defines exactly the solution configurations `Debug|x64`, `Release|x64`, and `Deploy|x64`. Each C++ project defines exactly the `ProjectConfiguration` items `Debug|x64` and `Release|x64`. The WiX projects stay on `WixToolset.Sdk/5.0.0` with `WixToolset.Bal.wixext`, `WixToolset.Netfx.wixext`, and `WixToolset.Util.wixext` at their current central versions in `Directory.Packages.props`. The bundle executable is x64 and contains no custom 32-bit OS launch condition.
 
 Toolchain assumptions: Visual Studio 2026 / Build Tools with the v145 C++ toolset and C++/CLI .NET support, MSBuild 17.8 or later (for `-getProperty`), .NET SDK per `global.json` (10.0.103, roll-forward latestFeature), and PowerShell 7.
 
 ---
 
 Revision note (2026-12-19): Initial plan authored from the VIX-4063 description and a repository survey. The user resolved three ambiguities (keep `Deploy|x64`; leave the vendored Vamp SDK projects untouched; remove the x86 bundle packages and add a 64-bit OS condition), and those choices are reflected throughout.
+
+Revision note (2026-12-19): Recorded Milestone 4 implementation and build evidence, including warnings and the remaining installer smoke tests.
+
+Revision note (2026-12-19): Removed the unreachable 32-bit OS message per user decision and aligned later documentation and validation instructions. `msbuild Vixen.sln -m -t:Vixen_DeployBundle -p:Configuration=Deploy -p:Platform=x64 -v:m` succeeded outside the sandbox and regenerated the Test bundle; Rider reported no problems in `VixenBundles.wxs`. The initial sandboxed attempt failed; the successful build retained NU1900 network and WIX1076 warnings.

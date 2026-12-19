@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
-				       xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
-					xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
   <Fragment>
 				<netfx:DotNetCoreSearch RuntimeType="desktop" Platform="x64" MajorVersion="10" Variable="DOT_NET_VER" />
 				
@@ -17,19 +16,6 @@
 																											Name="windowsdesktop-runtime-10.0.3-win-x64.exe"
 																											Size="60198208"/>
 								
-								<ExitCode Value="0" Behavior="success"/>
-						</ExePackage>
-						<ExePackage DisplayName="Microsoft Windows .NET Desktop Runtime 10.0.3 (x86)"
-																	PerMachine="yes"
-																	InstallArguments="/norestart /quiet"
-																	DetectCondition="DOT_NET_VER &gt;= v10.0.3"
-																	InstallCondition="NOT VersionNT64"
-																	Permanent="yes">
-								<ExePackagePayload DownloadUrl="https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.3/windowsdesktop-runtime-10.0.3-win-x86.exe"
-																											Hash="0d61feb27e2081cd00be137a0816ca429eaa6ecaaa16b19bd49f4ae5533adeaa40427f51ae8834bebdf5b8781cb33e7ef88e31d54f3150874aaeb0a77bee8432"
-																											Name="windowsdesktop-runtime-10.0.3-win-x86.exe"
-																											Size="55685640"/>
-
 								<ExitCode Value="0" Behavior="success"/>
 						</ExePackage>
 				</PackageGroup>

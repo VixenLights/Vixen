@@ -19,15 +19,6 @@
   <PropertyGroup Condition="'$(Environment)|$(Platform)'=='Production|x64'">
     <OutputName>Vixen-$(App_Version)-Setup-64bit</OutputName>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Environment)|$(Platform)'=='Test|x86'">
-    <OutputName>Vixen-Test-$(App_Version)-Setup-32bit</OutputName>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Environment)|$(Platform)'=='Staging|x86'">
-    <OutputName>Vixen-DevBuild-$(App_Version)-Setup-32bit</OutputName>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Environment)|$(Platform)'=='Production|x86'">
-    <OutputName>Vixen-$(App_Version)-Setup-32bit</OutputName>
-  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Vixen.Application\Vixen.Application.csproj" />
   </ItemGroup>
