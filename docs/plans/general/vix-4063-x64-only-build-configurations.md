@@ -16,11 +16,13 @@ After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offer
 - [x] (2026-12-19) Milestone 2: Removed non-x64 solution configurations and centralized platform properties. Release x64 command-line rebuild succeeded. User confirmed Rider lists only Debug, Deploy, and Release with x64, all three build, Deploy builds the installer, and no architecture errors were observed. Rider could not inspect `src/Directory.Build.props` because it is not included in a project.
 - [x] (2026-12-19) Milestone 3: Removed Win32 configurations and centralized the C++ toolset. Debug and Release x64 command-line rebuilds succeeded; all three projects evaluate to v145 and default to x64. Rider inspections found no problems. User confirmed that Rider property pages show only Debug/Release x64 and inherited toolset v145 for all three projects.
 - [x] (2026-12-19) Milestone 4: Removed x86 from the WiX v5 installer and bundle projects and sources. Deploy x64 rebuild succeeded and produced the Test bundle; cleanup search and Rider inspections passed. Installer smoke testing remains in Milestone 6. The unreachable custom 32-bit OS check was subsequently removed at the user's request.
-- [ ] Milestone 5: Update CI and developer documentation (`compile_test.yml`, `AGENTS.md`, `README.md`, `Installer/README.md`).
+- [x] (2026-12-19) Milestone 5: Updated CI and developer documentation for x64. PowerShell YAML parsing and `git diff --check` passed; Rider could not inspect the workflow because it is not included in the solution.
 - [ ] Milestone 6: End-to-end validation (Debug, Release, and Deploy builds, unit tests, binary architecture check, installer smoke test).
 - [ ] Milestone 7: Final VIX-4063 description adjustments and validation comment.
 
 ## Surprises & Discoveries
+
+- Observation (Milestone 5): The planned leftover search cannot have zero matches: `AGENTS.md` intentionally mentions `Any CPU` and `x86` when instructing developers to remove those entries. These are removal instructions, not supported configurations. Gortex text search covers indexed files and excludes the unindexed solution, which was checked in Milestone 2.
 
 - Observation (Milestone 4 follow-up): The built Burn executable's PE machine is `0x8664` (x64), so 32-bit Windows cannot start it to display a `bal:Condition` message. Passing `VersionNT64=""` on a 64-bit Sandbox does not override the built-in OS detection.
 
@@ -421,6 +423,8 @@ Pre-change survey (2026-12-19):
     .csproj with PlatformTarget / Platforms / Prefer32Bit / x86 / AnyCPU conditions: 0
 
 Milestone 4 validation (2026-12-19): `msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Deploy -p:Platform=x64 -v:m -fl -flp:logfile=Release\vix-4063-m4.log` succeeded and generated `Release\Setup\Test\Vixen-Test-0.0.0-Setup-64bit.exe`. The log contains no MSB3270, MSB3276, WIX0103, or WIX0094. NuGet vulnerability checks reported NU1900 network warnings, and WiX reported WIX1076 ICE60. The planned WiX cleanup search returned no matches; Rider reported no problems in the seven edited WiX files. The initial sandboxed build failed on network access and C++ tool execution; the subsequent rebuild succeeded with elevated execution. The user reports that the installer works as expected in Windows Sandbox (2026-12-19). The user also reports a simple application smoke test with no issues. The specific native-component and uninstall smoke-test details have not been confirmed. The custom 32-bit OS condition was subsequently removed because the x64 bundle cannot run on 32-bit Windows.
+
+Milestone 5 validation (2026-12-19): `Get-Content -Raw -LiteralPath '.github/workflows/compile_test.yml' | ConvertFrom-Yaml | Out-Null` and `git diff --check` succeeded. Rider `get_file_problems` could not analyze the workflow because it is not included in a project. Gortex text search found the intentional removal instructions in `AGENTS.md`, along with excluded historical plans and unrelated non-target files; it does not provide a complete scan of unindexed files. The initial Python YAML parsing attempt failed because `python.exe` was unavailable. CI execution remains for Milestone 6 after push.
 
 Fill in the Milestone 6 build results, test count, and architecture-check table here.
 
