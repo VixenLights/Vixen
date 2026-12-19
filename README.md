@@ -58,7 +58,7 @@ Conventions for development:
  
   
 - The build output directory should be relative to the solution directory, in a
-  'Release' directory release builds and a Debug folder for Debug builds. We no longer actively support x86 builds.
+  'Release' directory release builds and a Debug folder for Debug builds. Vixen builds for 64-bit Windows (x64) only.
   It will also depend on the type of module. For example:
   
   Vixen Modules (Release):              $(SolutionDir)\Release\Output\Module.ModuleType.ModuleName\

@@ -60,7 +60,7 @@ jobs:
       - uses: microsoft/setup-msbuild@v3
       
       - name: Build Release
-        run: msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Release
+        run: msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Release -p:Platform=x64
   
       - run: dir
         shell: cmd

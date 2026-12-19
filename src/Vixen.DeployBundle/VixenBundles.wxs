@@ -11,7 +11,7 @@
 		
 				<Bundle Name="$(var.Name)" Manufacturer="$(var.Manufacturer)" Version="$(Version)" UpgradeCode="$(var.UpgradeCode)" IconSourceFile="$(var.Logo)">
 
-						<Variable Name="InstallFolder" bal:Overridable="yes" Type="formatted" Value="[ProgramFiles6432Folder]$(var.Manufacturer)\$(var.Name)"/>
+						<Variable Name="InstallFolder" bal:Overridable="yes" Type="formatted" Value="[ProgramFiles64Folder]$(var.Manufacturer)\$(var.Name)"/>
 						<Variable Name="AddDesktopShortcut" bal:Overridable="yes" Value="1" />
 						
 						<BootstrapperApplication>

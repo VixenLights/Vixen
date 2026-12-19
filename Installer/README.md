@@ -3,7 +3,7 @@
 
 ## Overview
 
-WIX is the current installer platform used to build an install package that can install the core dependencies and the msi with the Vixen application files. There are 2 projects that manage the creation of the installer. Vixen.Installer is the core project that builds the msi installer for the core Vixen application files. Vixen.DeployBundle is a project that creates a WIX Burn bundle to install the required dependencies of the .NET Runtimes and the C++ libraries. This has logic to determine if those need to be installed on the users machine and will install them if they are missing.
+WIX is the current installer platform used to build an install package that can install the core dependencies and the msi with the Vixen application files. There are 2 projects that manage the creation of the installer. Vixen.Installer is the core project that builds the msi installer for the core Vixen application files. Vixen.DeployBundle is a project that creates a WIX Burn bundle to install the required dependencies of the .NET Runtimes and the C++ libraries. This has logic to determine if those need to be installed on the users machine and will install them if they are missing. The bundle installs only on 64-bit Windows.
 
 To build a setup installer for Vixen, msbuild can be utilized to automate the tasks. There are 3 distinct release types that the installer projects support.
 
@@ -15,12 +15,11 @@ The solution will only build the installer projects when the Configuration is De
 
 ## MSBUILD Parameters
 
-* Configuration - This can be one of 3 values. Debug, Release, Deploy. Debug and Release targets will primarily be used for development in Visual Studio and will not target the setup projects. For the purposes of building a setup file, Deploy will be used and will follow Release, but include the rwo setup projects in the build.
-* Platform - The build supports x86 and x64. We will primarily use x64.
+* Configuration - This can be one of 3 values. Debug, Release, Deploy. Debug and Release targets will primarily be used for development in Visual Studio and will not target the setup projects. For the purposes of building a setup file, Deploy will be used and will follow Release, but include the two setup projects in the build.
+* Platform - Always x64. The solution has no other platforms.
 * App_Version - This is the formal application build number for install purposes. It will be of the form 3.9.4 for 3.9u4 Release or 0.0.2300 for DevBuild 2300 or 0.0.0 for Test builds which is the default. It will be the msi version number reported in Add/Remove Programs. It is currently only used in the Vixen.Installer and Vixen.BundleDeploy projects.
 * Assembly_Version - This gets mapped to the the Version property in the msbuild projects and will become the assembly version of the output. This should be of the form 0.0.0.0 major.minor.build.revision i.e 2.9.2300.2 for Release 3.9u4 build 2300 and for dev builds it would just be 0.0.2300.0. For test builds it should just be 0.0.0.0 which is the default.
 * Environment - This has one of 3 values. Test, Development, and Production. This allows for 3 types of builds to be supported and installed side by side. See above for usage.
-* Platform - This will be the target architecture of the build. x64 or x86.
 
 ## Outputs
 

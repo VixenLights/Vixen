@@ -10,10 +10,10 @@ Vixen is a Windows desktop application (.NET 10, WPF) for creating and running a
 
 ```bash
 # Restore and build (Release)
-msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Release -v:m
+msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Release -p:Platform=x64 -v:m
 
 # Debug build
-msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Debug -v:m
+msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Debug -p:Platform=x64 -v:m
 ```
 
 Build output lands in `Release/Output/` (Release) or `Debug/Output/` (Debug). Modules build into subdirectories named **Module.[ModuleType].[ModuleName].**
@@ -124,16 +124,18 @@ Effect modules inherit from `EffectModuleInstanceBase` and implement `IEffect`. 
 
 ### Adding Projects to the Solution
 
-After running `dotnet sln add`, the generated `Any CPU` platform entries in `Vixen.sln` must be corrected — they default to `Any CPU` targets but this solution only builds `x86` and `x64`. For every newly added project, find its GUID in the `GlobalSection(ProjectConfigurationPlatforms)` block and ensure all three `Any CPU` entries point to `x64`:
+The solution builds only x64. Its solution configurations are `Debug|x64`, `Release|x64`, and `Deploy|x64` (`Deploy` builds everything as `Release` plus the two installer projects). After running `dotnet sln add`, open `Vixen.sln` and find the new project's GUID in `GlobalSection(ProjectConfigurationPlatforms)`. Delete any lines that mention `Any CPU` or `x86`. If `dotnet sln add` re-created `Any CPU` or `x86` lines in `GlobalSection(SolutionConfigurationPlatforms)`, delete those too. Ensure the project has exactly these lines:
 
 ```
-{GUID}.Debug|Any CPU.ActiveCfg = Debug|x64
-{GUID}.Debug|Any CPU.Build.0 = Debug|x64
-{GUID}.Deploy|Any CPU.ActiveCfg = Deploy|x64
-{GUID}.Deploy|Any CPU.Build.0 = Deploy|x64
-{GUID}.Release|Any CPU.ActiveCfg = Release|x64
-{GUID}.Release|Any CPU.Build.0 = Release|x64
+{GUID}.Debug|x64.ActiveCfg = Debug|x64
+{GUID}.Debug|x64.Build.0 = Debug|x64
+{GUID}.Deploy|x64.ActiveCfg = Release|x64
+{GUID}.Deploy|x64.Build.0 = Release|x64
+{GUID}.Release|x64.ActiveCfg = Release|x64
+{GUID}.Release|x64.Build.0 = Release|x64
 ```
+
+Do not add `Platforms`, `PlatformTarget`, or `Prefer32Bit` to a `.csproj`; `src/Directory.Build.props` centralizes managed platform settings.
 
 **`dotnet sln add` creates spurious solution folders.** The command generates new `Project` entries of type {2150E333...} (Solution Folder) mirroring the filesystem path (e.g. `src`, `src/Vixen.Modules`, `App`) and nests the new project inside them. These duplicate folders must be removed manually:
 
