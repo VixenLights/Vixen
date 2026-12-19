@@ -17,7 +17,7 @@ After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offer
 - [x] (2026-12-19) Milestone 3: Removed Win32 configurations and centralized the C++ toolset. Debug and Release x64 command-line rebuilds succeeded; all three projects evaluate to v145 and default to x64. Rider inspections found no problems. User confirmed that Rider property pages show only Debug/Release x64 and inherited toolset v145 for all three projects.
 - [x] (2026-12-19) Milestone 4: Removed x86 from the WiX v5 installer and bundle projects and sources. Deploy x64 rebuild succeeded and produced the Test bundle; cleanup search and Rider inspections passed. Installer smoke testing remains in Milestone 6. The unreachable custom 32-bit OS check was subsequently removed at the user's request.
 - [x] (2026-12-19) Milestone 5: Updated CI and developer documentation for x64. PowerShell YAML parsing and `git diff --check` passed; Rider could not inspect the workflow because it is not included in the solution.
-- [ ] Milestone 6: End-to-end validation (Debug, Release, and Deploy builds, unit tests, binary architecture check, installer smoke test).
+- [x] (2026-12-19) Milestone 6: End-to-end validation (Debug, Release, and Deploy builds, unit tests, binary architecture check, installer smoke test). Clean Debug, Release, and Deploy x64 builds succeeded; `dotnet test` passed 1283 of 1283; the architecture check found one pre-existing 32-bit native DLL, which was then removed at the user's request (see Surprises & Discoveries). The user confirmed Rider lists exactly Debug | x64, Deploy | x64, and Release | x64. The user ran all five installer smoke tests in Windows Sandbox (install, launch and shortcuts, Liquid effect, QM analysis, uninstall) and reported that all passed with no errors in the logs. The Claude session did not observe the sandbox run directly.
 - [ ] Milestone 7: Final VIX-4063 description adjustments and validation comment.
 
 ## Surprises & Discoveries
@@ -45,6 +45,8 @@ After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offer
 - Observation (pre-existing, out of scope): `src/Vixen.Installer/Vixen.Installer.wixproj` names its middle environment `Staging`, while `Vixen.DeployBundle.wixproj`, `EnvironmentInclude.wxi`, `VixenFolders.wxs`, and `release_build.yml` all use `Development`. On a DevBuild the MSI therefore falls back to the default output name `Vixen.Installer.msi`. The bundle still works because it consumes the MSI through a project reference. Do not fix this here; it is recorded so the reviewer is not surprised.
 
 - Observation (pre-existing, out of scope): `src/Vixen.DeployBundle/ASPNetCorePackage.wxs` searches for ASP.NET Core with `MajorVersion="6"` while installing 10.0.3. This is unrelated to processor architecture; leave it alone and consider a separate ticket.
+
+- Observation (Milestone 6, resolved): `src/Vixen.Common/Libraries/SoundTouch.dll` was a tracked 32-bit (`I386`) native DLL shipped through `Content` items in `src/Vixen.Common/Libraries/Libraries.csproj`. The x64 process never loaded it, because `SoundTouch.cs` chose the 64-bit interop. At the user's request it was removed, along with `SoundTouchInterop32.cs` and the `is64Bit` branches in `SoundTouch.cs`. `SoundTouch.cs` now calls only `SoundTouchInterop64` (`SoundTouch_x64.dll`), and the public surface is unchanged. Post-removal validation is in Artifacts and Notes.
 
 - Observation: Because `CopyLocalLockFileAssemblies` is `true` and no `RuntimeIdentifier` is set, NuGet packages with native code copy `runtimes\win-x86\...` (and other RID, or "runtime identifier", folders) into `Release\Output`, and the MSI harvests them. The .NET runtime only loads the folder matching the running process (`win-x64`), so these files are harmless. Pruning them would mean setting a runtime identifier, which changes publish semantics and is out of scope. The architecture check script in Milestone 6 skips non-`win-x64` `runtimes` subfolders for this reason.
 
@@ -88,7 +90,7 @@ After this change, opening `Vixen.sln` in JetBrains Rider or Visual Studio offer
 
 ## Outcomes & Retrospective
 
-Not started. Fill in after Milestone 6 and again at completion.
+Milestone 6 (2026-12-19): The three x64 configurations build cleanly, with no architecture-related warnings. The unit tests pass (1283 of 1283). The Deploy build produces the installer. The Vixen binaries are all x64 or IL-only AnyCPU, and the 32-bit `SoundTouch.dll` was removed. The IDE dropdown shows exactly Debug | x64, Deploy | x64, and Release | x64. The user ran all five installer smoke tests in Windows Sandbox (install, launch and shortcuts, Liquid effect, QM analysis, uninstall) with no errors in the logs. Milestone 7 (JIRA alignment) has not started and needs the user's review first.
 
 ## Context and Orientation
 
@@ -426,7 +428,34 @@ Milestone 4 validation (2026-12-19): `msbuild Vixen.sln -m -t:restore -t:Rebuild
 
 Milestone 5 validation (2026-12-19): `Get-Content -Raw -LiteralPath '.github/workflows/compile_test.yml' | ConvertFrom-Yaml | Out-Null` and `git diff --check` succeeded. Rider `get_file_problems` could not analyze the workflow because it is not included in a project. Gortex text search found the intentional removal instructions in `AGENTS.md`, along with excluded historical plans and unrelated non-target files; it does not provide a complete scan of unindexed files. The initial Python YAML parsing attempt failed because `python.exe` was unavailable. CI execution remains for Milestone 6 after push.
 
-Fill in the Milestone 6 build results, test count, and architecture-check table here.
+Milestone 6 validation (2026-12-19). Each build ran after deleting `Debug\Output`, `Release\Output`, and `Release\Setup`. Each log has no MSB3270, MSB3276, WIX0103, or WIX0094.
+
+    msbuild Vixen.sln -t:Rebuild -p:Configuration=Debug -p:Platform=x64        -> Build succeeded, 0 Error(s), 379 Warning(s)
+    msbuild Vixen.sln -t:Rebuild -p:Configuration=Release -p:Platform=x64      -> Build succeeded, 0 Error(s), 379 Warning(s)
+    msbuild ... -t:Vixen_Tests -p:Configuration=Release -p:Platform=x64         -> Build succeeded, 0 Error(s), 292 Warning(s)
+    dotnet test src/Vixen.Tests/Vixen.Tests.csproj -c Release --no-build        -> Passed: 1283, Failed: 0, Skipped: 0 (1 m 29 s)
+    msbuild Vixen.sln -t:Rebuild -p:Configuration=Deploy -p:Platform=x64      -> Build succeeded, 0 Error(s), 379 Warning(s); produced Release\Setup\Test\Vixen-Test-0.0.0-Setup-64bit.exe
+
+Binary architecture check (PE header script from Milestone 6, run on `Release\Output` with non-`win-x64` runtime folders skipped; 271 files scanned):
+
+    | Kind        | Count |
+    |-------------|-------|
+    | x64         | 165   |
+    | AnyCPU-IL   | 105   |
+    | BAD-I386    | 1     |
+
+    Non-x64 Vixen binaries (Vixen.*, Module.*, QMLibrary, LiquidLiquidFunWrapper): none.
+    The one BAD binary is `Release\Output\SoundTouch.dll`, a third-party 32-bit native DLL, not a Vixen binary. See Surprises & Discoveries.
+
+SoundTouch 32-bit cleanup (2026-12-19), after the user asked for removal. The changes were: `SoundTouchInterop32.cs` deleted, `SoundTouch.dll` removed from git, `SoundTouch.cs` switched to `SoundTouchInterop64` only, and the `SoundTouch.dll` items removed from `Libraries.csproj`. `change(operation:"impact")` on `SoundTouchInterop32` listed only the wrapper's own methods, and no test covers them. The following runs were done after the change:
+
+    msbuild Vixen.sln -t:Rebuild -p:Configuration=Debug -p:Platform=x64        -> Build succeeded, 0 Error(s), 379 Warning(s)
+    msbuild Vixen.sln -t:Rebuild -p:Configuration=Release -p:Platform=x64      -> Build succeeded, 0 Error(s), 378 Warning(s)
+    msbuild Vixen.sln -t:Rebuild -p:Configuration=Deploy -p:Platform=x64       -> Build succeeded, 0 Error(s), 381 Warning(s); installer produced
+    dotnet test src/Vixen.Tests/Vixen.Tests.csproj -c Release --no-build       -> Passed: 1283, Failed: 0
+    PE architecture check (Release\Output, 271 files): 165 x64, 105 AnyCPU-IL, 0 BAD. `Release\Output` contains only `SoundTouch_x64.dll`.
+
+The Release warning count fell by one. The Deploy count rose from 379 to 381. I did not identify the two extra Deploy warnings; no SoundTouch file appears in the warning output.
 
 ## Interfaces and Dependencies
 
@@ -441,5 +470,11 @@ Toolchain assumptions: Visual Studio 2026 / Build Tools with the v145 C++ toolse
 Revision note (2026-12-19): Initial plan authored from the VIX-4063 description and a repository survey. The user resolved three ambiguities (keep `Deploy|x64`; leave the vendored Vamp SDK projects untouched; remove the x86 bundle packages and add a 64-bit OS condition), and those choices are reflected throughout.
 
 Revision note (2026-12-19): Recorded Milestone 4 implementation and build evidence, including warnings and the remaining installer smoke tests.
+
+Revision note (2026-12-19): Recorded Milestone 6 build, test, and architecture-check evidence. The architecture check found the pre-existing 32-bit `SoundTouch.dll`. Milestone 6 stays open until the installer smoke-test steps are resolved. Milestone 7 has not started.
+
+Revision note (2026-12-19): Milestone 6 closed. The user reported that all five Windows Sandbox smoke tests passed with no errors in the logs, and the checkbox and Outcomes entry were updated to match.
+
+Revision note (2026-12-19): Removed the 32-bit SoundTouch path at the user's request (`SoundTouchInterop32.cs`, the `is64Bit` branches, `SoundTouch.dll` and its project items). Rebuilt Debug, Release, and Deploy; tests pass 1283 of 1283; the architecture check has no BAD binaries.
 
 Revision note (2026-12-19): Removed the unreachable 32-bit OS message per user decision and aligned later documentation and validation instructions. `msbuild Vixen.sln -m -t:Vixen_DeployBundle -p:Configuration=Deploy -p:Platform=x64 -v:m` succeeded outside the sandbox and regenerated the Test bundle; Rider reported no problems in `VixenBundles.wxs`. The initial sandboxed attempt failed; the successful build retained NU1900 network and WIX1076 warnings.
