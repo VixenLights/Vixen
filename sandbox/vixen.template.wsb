@@ -1,35 +1,35 @@
 <Configuration>
     <MappedFolders>
         <MappedFolder>
-            <HostFolder>c:\Dev\Vixen\Release\Setup</HostFolder>
+            <HostFolder>{{REPO_ROOT}}\Release\Setup</HostFolder>
             <SandboxFolder>c:\Dev\Vixen\Release\Setup</SandboxFolder>
             <ReadOnly>true</ReadOnly>
         </MappedFolder>
-		<MappedFolder>
-            <HostFolder>c:\Dev\Vixen\Debug</HostFolder>
+        <MappedFolder>
+            <HostFolder>{{REPO_ROOT}}\Debug</HostFolder>
             <SandboxFolder>c:\Dev\Vixen\Debug</SandboxFolder>
             <ReadOnly>false</ReadOnly>
         </MappedFolder>
-		<MappedFolder>
-            <HostFolder>c:\Dev\Vixen\Release</HostFolder>
+        <MappedFolder>
+            <HostFolder>{{REPO_ROOT}}\Release</HostFolder>
             <SandboxFolder>c:\Dev\Vixen\Release</SandboxFolder>
             <ReadOnly>false</ReadOnly>
         </MappedFolder>
         <MappedFolder>
-            <HostFolder>c:\Dev\Vixen\sandbox\scripts</HostFolder>
+            <HostFolder>{{REPO_ROOT}}\sandbox\scripts</HostFolder>
             <SandboxFolder>c:\Dev\Vixen\scripts</SandboxFolder>
             <ReadOnly>true</ReadOnly>
         </MappedFolder>
-		<MappedFolder>
-            <HostFolder>C:\Dev\Vixen\Installer\Redist</HostFolder>
-            <SandboxFolder>C:\Dev\Vixen\Installer\Redist</SandboxFolder>
+        <MappedFolder>
+            <HostFolder>{{REPO_ROOT}}\Installer\Redist</HostFolder>
+            <SandboxFolder>c:\Dev\Vixen\Installer\Redist</SandboxFolder>
             <ReadOnly>true</ReadOnly>
         </MappedFolder>
     </MappedFolders>
     <Networking>true</Networking>
     <LogonCommand>
-		<Command>powershell -ExecutionPolicy Bypass -File c:\Dev\Vixen\scripts\patch-sandbox.ps1</Command>
+        <Command>powershell -ExecutionPolicy Bypass -File c:\Dev\Vixen\scripts\patch-sandbox.ps1</Command>
         <Command>explorer "c:\Dev\Vixen\scripts\startup.bat"</Command>
     </LogonCommand>
-	<VGpu>Enable</VGpu>
+    <VGpu>Enable</VGpu>
 </Configuration>
