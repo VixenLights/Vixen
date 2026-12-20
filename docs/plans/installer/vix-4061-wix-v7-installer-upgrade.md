@@ -17,7 +17,7 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 - [x] (2026-12-19) Resolved blocking decisions with the user (EULA recording, Visual C++ pin version, ASP.NET detection fix, Staging naming left alone, evidence location). See Decision Log.
 - [x] (2026-12-19) Milestone 1: Sync the VIX-4061 description with final requirements, acceptance criteria, and test plan. Description written via editJiraIssue and read back to confirm; status left at In Progress.
 - [x] (2026-12-19) Milestone 2: Capture the WiX v5 baseline bundle and its extracted evidence (no repository changes). Baseline 0.0.1 built on branch `VIX-4061` at `master` 3a1241963; evidence in `%USERPROFILE%\VixenEvidence\vix-4061\v5`.
-- [ ] Milestone 3: Upgrade the toolset to WiX v7 with recorded EULA acceptance (Visual C++ still embedded).
+- [x] (2026-12-20) Milestone 3: Upgrade the toolset to WiX v7 with recorded EULA acceptance (Visual C++ still embedded). WiX 7.0.1 Deploy build succeeded with only the baseline `WIX1076` warning. Sandbox smoke test by the user: install, launch, uninstall, and clean install with all prerequisites removed all worked, and the screens match the v5 build.
 - [x] (2026-12-19) Revised the plan at the user's request: the sandbox installs prerequisites from the bundle's own declarations, and the .NET prerequisites move to 10.0.16. Also corrected the signer check in the verification script.
 - [ ] Milestone 4: Replace the embedded Visual C++ redistributable with the pinned external download, update .NET to 10.0.16, fix ASP.NET Core detection, add the prerequisite verification and install script, and make the sandbox install from the bundle sources.
 - [ ] Milestone 5: Verify the bundle and write the installer evidence report.
@@ -65,6 +65,9 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 - Observation (M2): The v5 baseline bundle is 67,999,729 bytes, SHA-256 `F4F0303553EE6389894B75F182A9D04EF27096A139DC74F1E4397426C9D32B79`. `wix burn extract` with the WiX 7.0.1 CLI reads the v5 bundle without problems, so no WiX 5 side-by-side install was needed. Its manifest (`ba\manifest.xml`, `EngineVersion="5.0.0.0"`) embeds `VC_redist.x64.exe` (18,558,944 bytes, `Packaging="embedded"`). The .NET 10.0.3 Desktop and ASP.NET Core packages are external, and the `aspnetcore` package has `ASP_NET_VER >= v10.0.3`. Also, the MSI is only 315,773 bytes, and the rest of the payload sits in `cab1.cab` (47,679,244 bytes).
 
 - Observation: The `VIX-4059` branch (worktree `C:\Dev\Vixen-wt2`, 6 commits ahead of and 8 behind `master` on 2026-12-19) changes no installer, packaging, props, or workflow files. Its only changes are documentation under `docs/`. A rebase of VIX-4061 work onto or into it should not conflict in installer files. Its `docs/licensing/audit.md` section "Planned x64-only installer for SignPath review" records the old 14.50.35719 values, so the VIX-4059 owner must update it after the rebase (Milestone 7).
+
+- Observation (M3): The WiX 7.0.1 Deploy build succeeded with no authoring changes beyond the planned ones (`AcceptEula` reached both projects; no theme, `Permanent`, or schema changes were needed). The only WiX warning is the baseline `WIX1076` (ICE60), identical to v5. The bundle is 68,017,719 bytes (v5 baseline: 67,999,729). The first build attempt failed with unrelated `CS2001` (missing WPF-generated `.g.cs` in `CustomPropEditor`, a parallel-build race) and passed on an identical rerun.
+  Evidence: `%USERPROFILE%\VixenEvidence\vix-4061\m3\build.log`.
 
 ## Decision Log
 
@@ -130,7 +133,7 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 
 ## Outcomes & Retrospective
 
-No milestone has been implemented yet.
+Milestones 1 to 3 are complete. Milestone 3 needed no authoring changes beyond the planned SDK, package-version, `AcceptEula`, and README edits. Milestones 4 to 8 remain.
 
 ## Context and Orientation
 
