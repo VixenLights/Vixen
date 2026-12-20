@@ -11,7 +11,14 @@ start-sandbox.ps1 in the sandbox folder. You can start it from the root of the V
 .\sandbox\start-sandbox.ps1
 ```
 
-The sandbox will install the basic .NET Desktop runtime, ASP Core runtime, and the C++ Redistibutable.
+The sandbox installs the same Visual C++, .NET Desktop and ASP.NET Core runtimes that the installer bundle declares, by running `Build/Verify-InstallerPrerequisites.ps1 -Install` against `src/Vixen.DeployBundle`. Each download is verified by size, SHA-512 and Microsoft signature before it runs, and changing a pin in the bundle changes the sandbox automatically.
+
+To test the installer on a clean machine with no runtimes, use `-NoPrerequisites`. To also disable networking, so the installer cannot download its prerequisites, use `-NoNetwork` (which implies `-NoPrerequisites`).
+
+``` powershell
+.\sandbox\start-sandbox.ps1 -NoPrerequisites
+.\sandbox\start-sandbox.ps1 -NoNetwork
+```
 
 If you are not familiar with windows sandbox or how to enable it, you can read about it at the links below. 
 

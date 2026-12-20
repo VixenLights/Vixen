@@ -5,16 +5,17 @@
 				<netfx:DotNetCoreSearch RuntimeType="desktop" Platform="x64" MajorVersion="10" Variable="DOT_NET_VER" />
 				
 				<PackageGroup Id="NetCorePackage">
-						<ExePackage DisplayName="Microsoft Windows .NET Desktop Runtime 10.0.3 (x64)"
+						<ExePackage DisplayName="Microsoft Windows .NET Desktop Runtime 10.0.16 (x64)"
 																		PerMachine="yes"
 																		InstallArguments="/norestart /quiet"
-																		DetectCondition="DOT_NET_VER &gt;= v10.0.3"
+																		DetectCondition="DOT_NET_VER &gt;= v10.0.16"
 																		InstallCondition="VersionNT64"
-																		Permanent="yes">
-								<ExePackagePayload DownloadUrl="https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.3/windowsdesktop-runtime-10.0.3-win-x64.exe"
-																											Hash="7ce6f187618a550594bb5e979f3aba46e7a1ceed712b404b43160ea5ca6e60f681833ce03475054ce31485498e709cdb884b70c5b4b70ba4a496a595b0c77a0e"
-																											Name="windowsdesktop-runtime-10.0.3-win-x64.exe"
-																											Size="60198208"/>
+																		Permanent="yes"
+																		Cache="remove">
+								<ExePackagePayload DownloadUrl="https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.exe"
+																											Hash="1e4789b5cae57483bf4f2f1e8fe7580e0fec466fb440eefd39230765b2eed77f32bcbe661ca3bc68450446ffb082798c3e628a0388f53096a738a464bf13d58d"
+																											Name="windowsdesktop-runtime-10.0.16-win-x64.exe"
+																											Size="60025416"/>
 								
 								<ExitCode Value="0" Behavior="success"/>
 						</ExePackage>

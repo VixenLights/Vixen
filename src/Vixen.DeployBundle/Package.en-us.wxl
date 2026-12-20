@@ -57,7 +57,7 @@
 		<String Id="FailureRepairHeader" Value="Repair Failed" />
 		<String Id="FailureUninstallHeader" Value="Uninstall Failed" />
 		<String Id="FailureUnsafeUninstallHeader" Value="Uninstall Failed" />
-		<String Id="FailureHyperlinkLogText" Value="One or more issues caused the setup to fail. Please fix the issues and then retry setup. For more information see the &lt;a href=&quot;#&quot;&gt;log file&lt;/a&gt;." />
+		<String Id="FailureHyperlinkLogText" Value="One or more issues caused the setup to fail. If setup could not download a required component, check your internet connection and then retry setup. For more information see the &lt;a href=&quot;#&quot;&gt;log file&lt;/a&gt;." />
 		<String Id="FailureRestartText" Value="You must restart your computer to complete the rollback of the software." />
 		<String Id="FailureRestartButton" Value="&amp;Restart" />
 		<String Id="FailureCloseButton" Value="&amp;Close" />

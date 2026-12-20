@@ -33,6 +33,12 @@
 		<!-- Single source of truth for the Visual C++ toolset used by all in-solution C++ projects. -->
 		<PlatformToolset>v145</PlatformToolset>
 	</PropertyGroup>
+	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.wixproj'">
+		<!-- WiX Toolset v7 requires explicit acceptance of its Open Source Maintenance Fee EULA
+		     before it will build (error WIX7015). The Vixen maintainers accept the "wix7" EULA
+		     for this project; see https://docs.firegiant.com/wix/osmf/ (VIX-4061). -->
+		<AcceptEula>wix7</AcceptEula>
+	</PropertyGroup>
 	<PropertyGroup>
 		<Title>Vixen</Title>
 		<Authors>Vixen Team</Authors>
