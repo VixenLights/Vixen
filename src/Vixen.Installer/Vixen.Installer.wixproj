@@ -9,6 +9,9 @@
     <BaseOutputPath>$(SolutionDir)$(Configuration)\Setup\$(Environment)</BaseOutputPath>
     <OutputPath>$(BaseOutputPath)</OutputPath>
     <OutputType>Package</OutputType>
+    <!-- WIX1101 reports the neutral language (0) chosen on purpose for the Glyphicons web font in
+         VixenReleasePackage.wxs; the font has a version but no language. (VIX-4061) -->
+    <SuppressSpecificWarnings>1101</SuppressSpecificWarnings>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Environment)|$(Platform)'=='Test|x64'">
     <OutputName>Vixen-Test-$(App_Version)-Setup-64bit</OutputName>

@@ -8,8 +8,18 @@
 
 		<Feature Id="Release">
 			<Files Include="$(var.PublishFolder)\**">
-				<Exclude Files="**\*.pdb"/>
+				<!-- WiX resolves an Exclude pattern to absolute paths, so it must use the same prefix as
+				     Include; a relative pattern resolves against this source folder and matches nothing.
+				     .pdb files are intentionally installed for file and line numbers in stack traces.
+				     (VIX-4061) -->
+				<Exclude Files="$(var.PublishFolder)\wwwroot\fonts\glyphicons-halflings-regular.ttf"/>
 			</Files>
+			<!-- The Glyphicons web font has a TrueType version but no language, which fails ICE60 when
+			     harvested. It is a web asset, not a system font, so it is authored here with a neutral
+			     language instead of being registered in the Font table. (VIX-4061) -->
+			<Component Id="GlyphiconsTtfComponent" Directory="INSTALLFOLDER" Subdirectory="wwwroot\fonts">
+				<File Id="GlyphiconsTtf" Source="$(var.PublishFolder)\wwwroot\fonts\glyphicons-halflings-regular.ttf" DefaultLanguage="0"/>
+			</Component>
 			<ComponentRef Id="DesktopApplicationShortcut"/>
 			<ComponentRef Id="ApplicationShortcut"/>
 		</Feature>
