@@ -3,7 +3,7 @@
 
 ## Overview
 
-WIX is the current installer platform used to build an install package that can install the core dependencies and the msi with the Vixen application files. The installer projects use WiX Toolset v7 (7.0.1). WiX v7 requires acceptance of its Open Source Maintenance Fee EULA; the project accepts it centrally through `<AcceptEula>wix7</AcceptEula>` in `src/Directory.Build.props`, so no per-developer step is needed to build. To use the `wix` command-line tool directly (for example `wix burn extract`), install it with `dotnet tool install --global wix --version 7.0.1` and run `wix eula accept wix7` once. There are 2 projects that manage the creation of the installer. Vixen.Installer is the core project that builds the msi installer for the core Vixen application files. Vixen.DeployBundle is a project that creates a WIX Burn bundle to install the required dependencies of the .NET Runtimes and the C++ libraries. This has logic to determine if those need to be installed on the users machine and will install them if they are missing. The bundle installs only on 64-bit Windows.
+WIX is the current installer platform used to build an install package that can install the core dependencies and the msi with the Vixen application files. The installer projects use WiX Toolset v7 (7.0.1). WiX v7 requires acceptance of its Open Source Maintenance Fee EULA; the project accepts it centrally through `<AcceptEula>wix7</AcceptEula>` in `src/Directory.Build.props`, so no per-developer step is needed to build. To use the `wix` command-line tool directly (for example `wix burn extract`), install it with `dotnet tool install --global wix --version 7.0.1` and run `wix eula accept wix7` once. There are 2 projects that manage the creation of the installer. Vixen.Installer is the core project that builds the msi installer for the core Vixen application files. Vixen.DeployBundle is a project that creates a WIX Burn bundle to download and install the required Microsoft prerequisites (the Visual C++ runtime, the .NET Desktop runtime and the ASP.NET Core runtime) from version-pinned Microsoft URLs, verified by size and SHA-512. This has logic to determine if those need to be installed on the users machine and will install them if they are missing. The bundle installs only on 64-bit Windows.
 
 To build a setup installer for Vixen, msbuild can be utilized to automate the tasks. There are 3 distinct release types that the installer projects support.
 
@@ -12,6 +12,16 @@ To build a setup installer for Vixen, msbuild can be utilized to automate the ta
 * Production - This is a formal release build for general consumption.
 
 The solution will only build the installer projects when the Configuration is Deploy.
+
+## Prerequisite pins
+
+The three prerequisite pins live in `src/Vixen.DeployBundle/VCRedistPackage.wxs`, `NetCorePackage.wxs`, and `ASPNetCorePackage.wxs`. The bundle embeds no Microsoft binaries, so installing on a machine that lacks a runtime requires internet access. Burn rejects any download whose size or SHA-512 differs from the authored values.
+
+* The Visual C++ pin must be at least as new as the MSVC toolset that builds the C++ projects.
+* The .NET pins take their URL, size and SHA-512 from Microsoft's release metadata at `https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json` (the `windowsdesktop` and `aspnetcore-runtime` `win-x64` `.exe` entries). Refresh them to the latest security patch before each production release.
+* The Windows Sandbox reads the same pins, so no other file needs editing.
+
+After changing any pin, run `pwsh -File Build/Verify-InstallerPrerequisites.ps1` and expect every row to be `PASS`.
 
 ## MSBUILD Parameters
 

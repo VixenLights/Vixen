@@ -19,7 +19,7 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 - [x] (2026-12-19) Milestone 2: Capture the WiX v5 baseline bundle and its extracted evidence (no repository changes). Baseline 0.0.1 built on branch `VIX-4061` at `master` 3a1241963; evidence in `%USERPROFILE%\VixenEvidence\vix-4061\v5`.
 - [x] (2026-12-20) Milestone 3: Upgrade the toolset to WiX v7 with recorded EULA acceptance (Visual C++ still embedded). WiX 7.0.1 Deploy build succeeded with only the baseline `WIX1076` warning. Sandbox smoke test by the user: install, launch, uninstall, and clean install with all prerequisites removed all worked, and the screens match the v5 build.
 - [x] (2026-12-19) Revised the plan at the user's request: the sandbox installs prerequisites from the bundle's own declarations, and the .NET prerequisites move to 10.0.16. Also corrected the signer check in the verification script.
-- [ ] Milestone 4: Replace the embedded Visual C++ redistributable with the pinned external download, update .NET to 10.0.16, fix ASP.NET Core detection, add the prerequisite verification and install script, and make the sandbox install from the bundle sources.
+- [x] (2026-12-20) Milestone 4: Replace the embedded Visual C++ redistributable with the pinned external download, update .NET to 10.0.16, fix ASP.NET Core detection, add the prerequisite verification and install script, and make the sandbox install from the bundle sources.
 - [ ] Milestone 5: Verify the bundle and write the installer evidence report.
 - [ ] Milestone 6: Clean-environment installer tests in Windows Sandbox.
 - [ ] Milestone 7: CI validation and rebase into the VIX-4059 branch.
@@ -68,6 +68,9 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 
 - Observation (M3): The WiX 7.0.1 Deploy build succeeded with no authoring changes beyond the planned ones (`AcceptEula` reached both projects; no theme, `Permanent`, or schema changes were needed). The only WiX warning is the baseline `WIX1076` (ICE60), identical to v5. The bundle is 68,017,719 bytes (v5 baseline: 67,999,729). The first build attempt failed with unrelated `CS2001` (missing WPF-generated `.g.cs` in `CustomPropEditor`, a parallel-build race) and passed on an identical rerun.
   Evidence: `%USERPROFILE%\VixenEvidence\vix-4061\m3\build.log`.
+
+- Observation (M4): Windows PowerShell 5.1 leaves `$PSScriptRoot` empty inside a `param()` default value, so the script text in this plan failed under 5.1 (`Join-Path` empty-string error) while passing under PowerShell 7. `Build/Verify-InstallerPrerequisites.ps1` therefore declares `$BundleSourceDir` and `$DownloadDir` without defaults and computes them after the `param` block. With that change it passes under both shells.
+  Evidence: runs of the script under `powershell` 5.1 and `pwsh` on 2026-12-20, three PASS rows each. A copy of the bundle sources with one character of the Visual C++ hash changed produced `HashOk False` and `FAIL` on that row.
 
 ## Decision Log
 

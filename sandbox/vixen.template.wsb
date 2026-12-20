@@ -21,15 +21,20 @@
             <ReadOnly>true</ReadOnly>
         </MappedFolder>
         <MappedFolder>
-            <HostFolder>{{REPO_ROOT}}\Installer\Redist</HostFolder>
-            <SandboxFolder>c:\Dev\Vixen\Installer\Redist</SandboxFolder>
+            <HostFolder>{{REPO_ROOT}}\Build</HostFolder>
+            <SandboxFolder>c:\Dev\Vixen\Build</SandboxFolder>
+            <ReadOnly>true</ReadOnly>
+        </MappedFolder>
+        <MappedFolder>
+            <HostFolder>{{REPO_ROOT}}\src\Vixen.DeployBundle</HostFolder>
+            <SandboxFolder>c:\Dev\Vixen\src\Vixen.DeployBundle</SandboxFolder>
             <ReadOnly>true</ReadOnly>
         </MappedFolder>
     </MappedFolders>
-    <Networking>true</Networking>
+    <Networking>{{NETWORKING}}</Networking>
     <LogonCommand>
         <Command>powershell -ExecutionPolicy Bypass -File c:\Dev\Vixen\scripts\patch-sandbox.ps1</Command>
-        <Command>explorer "c:\Dev\Vixen\scripts\startup.bat"</Command>
+        <Command>explorer "c:\Dev\Vixen\scripts\{{STARTUP}}"</Command>
     </LogonCommand>
     <VGpu>Enable</VGpu>
 </Configuration>
