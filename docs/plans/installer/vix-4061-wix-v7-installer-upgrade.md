@@ -25,8 +25,8 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 - [x] (2026-12-20) Revised Milestone 6 at the user's request: keep shipping the `.pdb` files, which give user stack traces their file and line numbers, and delete the exclude that does nothing instead of repairing it. Embedded PDBs, which would lower the file count, are left to a separate future issue.
 - [x] (2026-12-20) Milestone 6: Remove the `.pdb` exclude that does nothing, resolve the ICE60 warning in the MSI, then rebuild the 0.0.2 bundle and refresh the evidence. The font is now an explicit `File` with `DefaultLanguage="0"`, `WIX1101` is suppressed, the Deploy log has no WiX warnings, and the MSI still has all 662 files (158 `.pdb`).
 - [x] (2026-12-20) Milestone 7: Clean-environment installer tests in Windows Sandbox. Scenarios A to F passed (run by the user; logs read by Claude). Two findings from the first runs were fixed and retested by the user: present prerequisites were still downloaded (C, fixed with `Cache="remove"` on the three ExePackages), and the no-network error dialog did not mention the network (D, `FailureHyperlinkLogText` now tells the user to check the internet connection).
-- [ ] Milestone 8: CI validation and rebase into the VIX-4059 branch.
-- [ ] Milestone 9: Final VIX-4061 description alignment, validation comment, and evidence handoff to VIX-4059.
+- [ ] Milestone 8: CI validation on the pull request; the user rebases into the VIX-4059 branch after the merge to master. (Recorded in Jira, not in this plan.)
+- [ ] Milestone 9: Final VIX-4061 description alignment, validation comment, and evidence handoff to VIX-4059. (Done in Jira after the pull request build; held until then.)
 
 ## Surprises & Discoveries
 
@@ -158,6 +158,11 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 - Decision: Set `Cache="remove"` on the three prerequisite ExePackages so that a prerequisite that is already installed is not downloaded, and reword `FailureHyperlinkLogText` so that a failed download points to the internet connection.
   Rationale: The user does not want to prevent an offline install on a machine that already has the runtimes, and wants a clearer message when a download fails. Scenario C showed that with the default `Cache="keep"` Burn downloaded all three present packages. After the change the same scenario downloads nothing, and a missing package is still downloaded and installed. The theme cannot see the error code, so the failure text is general rather than specific to network errors.
   Date/Author: 2026-12-20, user and Claude.
+
+- Decision: Validate CI on the pull request, not on a fork run, and let the user rebase into the VIX-4059 branch after the merge to master. Milestone 8 is reduced to checking the pull request build.
+  Rationale: A fork run of `release_build.yml` would try to update Jira and trigger a web rebuild, which are not wanted. CI runs the same build command used locally, has no signing step, and does not use the sandbox or `Verify-InstallerPrerequisites.ps1`, which are local development tools. The user resolves any rebase conflicts.
+  Date/Author: 2026-12-20, user (Jeff Uchitjil).
+
 - Decision: Keep shipping the `.pdb` files. Delete the line `<Exclude Files="**\*.pdb"/>` from `src/Vixen.Installer/VixenReleasePackage.wxs` instead of repairing it. Whether to move to embedded PDBs is left to a separate, future issue. (Embedded PDBs store the debug symbols inside each assembly, through the MSBuild setting `DebugType` `embedded`, so there are no separate `.pdb` files.)
   Rationale: Every released Vixen installer has shipped the symbols, because the exclude never worked. They make the stack traces in Vixen's logs on user machines show source file names and line numbers, which helps when diagnosing user reports. Excluding them now would take away diagnostics users already have. Keeping a line that looks like it excludes them, but does not, misleads anyone reading the authoring, so it is removed. The resulting MSI payload is identical to today's: a "removal" that changes nothing. Embedded PDBs would keep the diagnostics and remove 158 files from the MSI, but they change every project's build output, which is outside this installer issue. This supersedes the first Milestone 6 draft of 2026-12-20, which repaired the exclude to `$(var.PublishFolder)\**\*.pdb`.
   Date/Author: 2026-12-20, user (Jeff Uchitjil).
@@ -172,7 +177,7 @@ To see it working, build the Deploy configuration, extract the resulting setup p
 
 ## Outcomes & Retrospective
 
-Milestones 1 to 7 are complete. Milestone 7 passed all six sandbox scenarios; two findings were fixed at the user's request and retested: Burn no longer downloads prerequisites that are already installed (`Cache="remove"`), and the failure text now points to the internet connection when a download fails. Milestone 5 found the v7 bundle 26.8% smaller than v5, three external Microsoft payloads, an unchanged upgrade code, and the same two x86 helper files as v5. Milestone 6 removed the non-working `.pdb` exclude (symbols are still shipped), fixed ICE60 for the Glyphicons font, and rebuilt the bundle (49,796,904 bytes). Milestones 8 and 9 remain.
+Milestones 1 to 7 are complete. Milestone 7 passed all six sandbox scenarios; two findings were fixed at the user's request and retested: Burn no longer downloads prerequisites that are already installed (`Cache="remove"`), and the failure text now points to the internet connection when a download fails. Milestone 5 found the v7 bundle 26.8% smaller than v5, three external Microsoft payloads, an unchanged upgrade code, and the same two x86 helper files as v5. Milestone 6 removed the non-working `.pdb` exclude (symbols are still shipped), fixed ICE60 for the Glyphicons font, and rebuilt the bundle (49,796,904 bytes; 49,798,308 bytes after the Milestone 7 changes). Milestones 8 and 9 are finished outside this plan, by the user's decision: the pull request build result, the final VIX-4061 description alignment, the validation comment and the evidence handoff to VIX-4059 are recorded in Jira after the pull request build completes, and this plan is not updated again.
 
 ## Context and Orientation
 
@@ -728,26 +733,17 @@ Validation and Acceptance: scenarios A through F pass as described, or every dev
 
 STOP HERE for manual review and commit execution before proceeding.
 
-### Milestone 8 — CI validation and rebase into the VIX-4059 branch
+### Milestone 8 — CI validation on the pull request and rebase into the VIX-4059 branch
 
 Target Model Tier: Mid-Reasoning
 
-Scope: show that CI builds the WiX v7 installer, confirm the CI toolset does not outrun the Visual C++ pin, and fold the work into the VIX-4059 branch. Pushing and rebasing are the user's actions. The agent prepares the commands and records the results, and does not push, merge, or rebase unless the user explicitly asks. This branch is part of the private discovery work and must not be pushed to public remotes without the user's direction.
+Scope: show that CI builds the WiX v7 installer and confirm the CI toolset does not outrun the Visual C++ pin. By the user's decision (recorded in the Decision Log), CI is validated on the pull request, not on a fork run. A fork run of `release_build.yml` would try to update Jira and trigger a web rebuild, which are not wanted. The CI build runs the same build command used locally. It has no signing step, and the sandbox and `Build/Verify-InstallerPrerequisites.ps1` are local development tools that CI does not use. Pushing, merging and rebasing are the user's actions. The user will rebase into the VIX-4059 branch after this work is merged to master and will resolve any conflicts. The agent does not push, merge or rebase unless the user explicitly asks. This branch is part of the private discovery work and must not be pushed to public remotes without the user's direction.
 
-CI: after the user pushes `VIX-4061` to their fork and runs `release_build.yml` by `workflow_dispatch` (this requires the repository variable `CAN_RUN_RELEASE_ACTION=true` on the fork), confirm that the `build_x64` job succeeds, that its log contains no `error WIX` and no `WIX7015`, and that the `_setup64` artifact is a `Vixen-DevBuild-<n>-Setup-64bit.exe` (a branch run uses the Development environment). Download the artifact and confirm with `wix burn extract` that it has three external Microsoft payloads and no embedded `VC_redist`. Find the CI toolset in the job log by searching for `VC\Tools\MSVC\` and reading the version folder. If it is newer than 14.52.37029, stop: the pin must be raised (repeat the Milestone 4 pin steps with the newer version) before release. Record the run URL and the toolset version in the evidence report. Do not create a GitHub release from a branch run. If the fork run would publish a release (`create_release` runs after `build_x64`), tell the user before triggering it, so they can cancel the run after `build_x64` or delete the pre-release afterwards.
+CI: when the pull request build runs, check three things and record them in the evidence report. First, the build job succeeds on a clean runner, which restores WiX 7.0.1 and accepts the `wix7` EULA from `src/Directory.Build.props`, and its log contains no `error WIX` and no `WIX7015`. Second, the installer bundle is about 49.8 MB. A much larger bundle would mean the VC++ redistributable is embedded again. Third, find the CI toolset in the job log by searching for `VC\Tools\MSVC\` and reading the version folder. If it is newer than 14.52.37029, the pin must be raised (repeat the Milestone 4 pin steps with the newer version) before release. Do not create a GitHub release from a branch run.
 
-Rebase: the VIX-4059 branch lives in worktree `C:\Dev\Vixen-wt2`. Because it shares no installer files with this work, the expected path is to rebase `VIX-4059` onto the finished `VIX-4061` commits, or to cherry-pick the VIX-4061 commits onto `VIX-4059`, whichever the user prefers:
+Rebase: done by the user after the merge to master. Tell the VIX-4059 owner that `docs/licensing/audit.md` ("Planned x64-only installer for SignPath review") still records the superseded 14.50.35719 pin, and that it should cite `docs/plans/installer/vix-4061-installer-evidence.md` for the delivered 14.52.37029 values. That edit belongs to VIX-4059, not to this issue.
 
-    git -C C:\Dev\Vixen-wt2 status
-    git -C C:\Dev\Vixen-wt2 rebase VIX-4061
-
-or
-
-    git -C C:\Dev\Vixen-wt2 cherry-pick <first-VIX-4061-commit>^..<last-VIX-4061-commit>
-
-After either one, run the Deploy build in `C:\Dev\Vixen-wt2` and `pwsh -File Build/Verify-InstallerPrerequisites.ps1` to confirm that the combined branch still builds and verifies. Tell the VIX-4059 owner that `docs/licensing/audit.md` ("Planned x64-only installer for SignPath review") still records the superseded 14.50.35719 pin, and that it should cite `docs/plans/installer/vix-4061-installer-evidence.md` for the delivered 14.52.37029 values. That edit belongs to VIX-4059, not to this issue.
-
-Validation and Acceptance: the CI run succeeds with the WiX v7 installer, the CI toolset is not newer than the pin (or the pin was raised), and the VIX-4059 branch contains the VIX-4061 commits and builds.
+Validation and Acceptance: the pull request build succeeds with the WiX v7 installer, the bundle size is as expected, and the CI toolset is not newer than the pin (or the pin was raised).
 
 STOP HERE for manual review and commit execution before proceeding.
 
