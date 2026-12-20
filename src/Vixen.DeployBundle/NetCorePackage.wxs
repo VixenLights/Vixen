@@ -10,7 +10,8 @@
 																		InstallArguments="/norestart /quiet"
 																		DetectCondition="DOT_NET_VER &gt;= v10.0.16"
 																		InstallCondition="VersionNT64"
-																		Permanent="yes">
+																		Permanent="yes"
+																		Cache="remove">
 								<ExePackagePayload DownloadUrl="https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.exe"
 																											Hash="1e4789b5cae57483bf4f2f1e8fe7580e0fec466fb440eefd39230765b2eed77f32bcbe661ca3bc68450446ffb082798c3e628a0388f53096a738a464bf13d58d"
 																											Name="windowsdesktop-runtime-10.0.16-win-x64.exe"

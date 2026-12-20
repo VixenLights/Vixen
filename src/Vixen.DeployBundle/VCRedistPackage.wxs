@@ -27,7 +27,8 @@
 						PerMachine="yes"
 						InstallArguments="/install /quiet /norestart"
 						InstallCondition="VersionNT64"
-						Permanent="yes">
+						Permanent="yes"
+						Cache="remove">
 				<ExePackagePayload Name="VC_redist.x64.exe"
 								   DownloadUrl="https://aka.ms/vs/18/release/14.52.37029/VC_redist.x64.exe"
 								   Size="18863624"

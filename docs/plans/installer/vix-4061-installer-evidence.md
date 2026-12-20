@@ -4,11 +4,11 @@ This report records what the Vixen installer bundle contains before (WiX v5, Vis
 
 ## Summary
 
-The Test-environment bundle was built with WiX Toolset 7.0.1 (`WixToolset.Sdk/7.0.1`) from commit `a505829c9` plus the Milestone 6 installer changes (committed next) and compared with the WiX 5 baseline built before the change. The v7 bundle is 49,796,904 bytes, which is 18,202,825 bytes (26.8%) smaller than the v5 bundle (67,999,729 bytes), because the Visual C++ redistributable is no longer embedded. The bundle carries exactly three external Microsoft payloads (Visual C++ 14.52.37029.0, .NET Desktop Runtime 10.0.16, ASP.NET Core Runtime 10.0.16), each with a pinned URL, size and SHA-512 hash, and the MSI is the only embedded package. The related-bundle upgrade code is unchanged. The bundle engine is `Amd64`. The only x86 files are the same two .NET-detection helpers that WiX v5 also shipped. The MSI file set is identical to the baseline (same 662 application files). No unexpected content changes were found. Both MSIs contain 158 `.pdb` files, which are shipped on purpose for file and line numbers in stack traces. The ICE60 validation warning that the baseline build printed is gone (see Pre-existing installer items resolved).
+The Test-environment bundle was built with WiX Toolset 7.0.1 (`WixToolset.Sdk/7.0.1`) from commit `f2f5052a7` plus the Milestone 7 changes to the prerequisite caching and the failure text (committed next) and compared with the WiX 5 baseline built before the change. The v7 bundle is 49,798,308 bytes, which is 18,201,421 bytes (26.8%) smaller than the v5 bundle (67,999,729 bytes), because the Visual C++ redistributable is no longer embedded. The bundle carries exactly three external Microsoft payloads (Visual C++ 14.52.37029.0, .NET Desktop Runtime 10.0.16, ASP.NET Core Runtime 10.0.16), each with a pinned URL, size and SHA-512 hash, and the MSI is the only embedded package. The related-bundle upgrade code is unchanged. The bundle engine is `Amd64`. The only x86 files are the same two .NET-detection helpers that WiX v5 also shipped. The MSI file set is identical to the baseline (same 662 application files). No unexpected content changes were found. Both MSIs contain 158 `.pdb` files, which are shipped on purpose for file and line numbers in stack traces. The ICE60 validation warning that the baseline build printed is gone (see Pre-existing installer items resolved).
 
 ## Build inputs
 
-    Commit built          a505829c936e9bbc9eed0af282d925b48ef1d825 (branch VIX-4061) plus the uncommitted Milestone 6 edits to VixenReleasePackage.wxs and Vixen.Installer.wixproj
+    Commit built          f2f5052a7610446a55a189168cfc3ed392ad458d (branch VIX-4061) plus the uncommitted Milestone 7 edits (Cache="remove" on the three ExePackages, new FailureHyperlinkLogText)
     Baseline commit       1fab5c703 (VIX-4061 Capture WiX v5 installer baseline, built with WiX 5, App_Version 0.0.1)
     msbuild -version      18.13.1.56102
     dotnet --version      10.0.404
@@ -21,11 +21,11 @@ The Visual C++ pin (14.52.37029.0) is at least the MSVC toolset (14.52.37025), a
 ## Bundle and MSI identity (v5 vs v7)
 
     Bundle   v5  Vixen-Test-0.0.1-Setup-64bit.exe  67,999,729 bytes  SHA-256 F4F0303553EE6389894B75F182A9D04EF27096A139DC74F1E4397426C9D32B79
-    Bundle   v7  Vixen-Test-0.0.2-Setup-64bit.exe  49,796,904 bytes  SHA-256 EAD414BEB2FF5D8CF414BFED558C766238A11127A654FF6F7C47771B7CAB552D
-    Change       -18,202,825 bytes (-26.8%)
+    Bundle   v7  Vixen-Test-0.0.2-Setup-64bit.exe  49,798,308 bytes  SHA-256 58A416FB172DDFC226118DA84EF855A5F6CB688FB180E2C8C8B2D4983F981858
+    Change       -18,201,421 bytes (-26.8%)
 
     MSI      v5  Vixen-Test-0.0.1-Setup-64bit.msi  315,773 bytes  SHA-256 32833E786D63D960CC82E2EDEBA9A22F91CACC726683A36FCD1DAC9832A08FF4
-    MSI      v7  Vixen-Test-0.0.2-Setup-64bit.msi  315,715 bytes  SHA-256 320829041AC59FCF8434AAE836B580DC709C7BD69E5A828D861B6917AA840349
+    MSI      v7  Vixen-Test-0.0.2-Setup-64bit.msi  315,715 bytes  SHA-256 9683AB9735130A151BD98A1481839E658C145CE2366B1490B4D828E9CCF1CE1E
 
 The v7 bundle file in the evidence folder is byte-identical to `Release\Setup\Test\Vixen-Test-0.0.2-Setup-64bit.exe`.
 
@@ -54,10 +54,11 @@ Payloads (the three external ones and the two embedded ones; hashes are exactly 
       DownloadUrl=https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/10.0.16/aspnetcore-runtime-10.0.16-win-x64.exe
       Hash=168a5b85912e6c62ab53bffe8b8e286205afca5b9c03a82e53c2e0395fa47c45b8892fea3a9cee1f4677b47751acde2ccacecd85fd977715c7352b430ab7e764
     Vixen-Test-0.0.2-Setup-64bit.msi  FileSize=315715  Packaging=embedded (container WixAttachedContainer)
-    cab1.cab                          FileSize=47666129 Packaging=embedded (container WixAttachedContainer)
+    cab1.cab                          FileSize=47676959 Packaging=embedded (container WixAttachedContainer)
 
 Packages, in chain order:
 
+    All three ExePackages carry Cache="remove" (added in Milestone 7; see Installer test results).
     ExePackage VCRedist_x64   Permanent=yes Vital=yes InstallCondition="VersionNT64"
       DetectCondition="VC_VER_x64 >= v14.52.37029.0"  InstallArguments="/install /quiet /norestart"
       ExitCodes: 0 success, 1638 success, 3010 scheduleReboot, 1641 forceReboot
@@ -65,7 +66,7 @@ Packages, in chain order:
       DetectCondition="DOT_NET_VER >= v10.0.16"  InstallArguments="/norestart /quiet"  ExitCodes: 0 success
     ExePackage aspnetcore_runtime_10.0.16_win_x64.exe       Permanent=yes Vital=yes InstallCondition="VersionNT64"
       DetectCondition="ASP_NET_VER >= v10.0.16"  InstallArguments="/norestart /quiet"  ExitCodes: 0 success
-    MsiPackage Vixen_Test_0.0.2_Setup_64bit.msi  ProductCode={94FFF9B9-12A6-49FA-985B-3D0634FDC2B7} Version=0.0.2
+    MsiPackage Vixen_Test_0.0.2_Setup_64bit.msi  ProductCode={D93F20B7-5864-4682-88E2-0164EB8E2F42} Version=0.0.2
       UpgradeCode={38DB4DF3-D2EE-4F0B-A8FF-9E86BD84E187}, RelatedPackage (same code) MaxVersion=0.0.2 exclusive => upgrade, MinVersion=0.0.2 exclusive => detect newer
 
 Acceptance checks: exactly three external Microsoft payloads, all with URLs, sizes and hashes as authored; no `VC_redist` payload with embedded packaging; no package with a `NOT VersionNT64` condition or an `x86` name; the MSI is the only embedded package. All hold.
@@ -74,7 +75,7 @@ Acceptance checks: exactly three external Microsoft payloads, all with URLs, siz
 
 v7 files under `extract` and `ba`, with the PE machine type:
 
-    Amd64   49,796,904  Vixen-Test-0.0.2-Setup-64bit.exe (bundle engine)
+    Amd64   49,798,308  Vixen-Test-0.0.2-Setup-64bit.exe (bundle engine)
     Amd64      509,368  ba\wixstdba.exe
     Amd64      193,464  ba\Wix4NetfxBootstrapperExtension_X64\netfxbe.dll
     Amd64      366,888  ba\...\x64\hostfxr.dll
@@ -141,7 +142,31 @@ The prerequisite authoring did not change in Milestone 6: the manifest still has
 
 ## Installer test results
 
-Left for Milestone 7.
+Run by Jeff Uchitjil on 2026-12-20 in Windows Sandbox, from the Milestone 6 rebuild of `Vixen-Test-0.0.2-Setup-64bit.exe` (SHA-256 `EAD414BE…B552D`) and, for scenario E, the v5 baseline `Vixen-Test-0.0.1-Setup-64bit.exe`. The user ran the sandbox and the installer UI and reported the visible results; the Burn logs were read afterwards by Claude. Logs are in `Release\sandbox-logs` and in the evidence archive. Result: all six scenarios pass. Two findings from the first runs (C and D) were fixed in the same milestone and retested.
+
+    A  Missing runtimes (-NoPrerequisites)    PASS   scenario-A.log
+    B  Native components, repair run          PASS   scenario-B-rerun.log
+    C  Newer runtimes already present         PASS after fix   scenario-C.log (before), scenario-C-cache-remove.log (after)
+    D  No network (-NoNetwork)                PASS after fix   scenario-D.log (before; new dialog text confirmed by the user)
+    E  Upgrade over a WiX v5 installation     PASS   scenario-E-v5.log, scenario-E-v7.log
+    F  Uninstall                              PASS   (reported by the user; no separate log)
+
+Scenario A. The install completed. The Install button showed no UAC shield. The log shows `VC_VER_x64` set to `0.0.0.0` and all three prerequisites `Absent`, then each applied with result `0x0` in this order: `VCRedist_x64`, `windowsdesktop_runtime_10.0.16_win_x64.exe`, `aspnetcore_runtime_10.0.16_win_x64.exe`, the Vixen MSI. The bundle ended with `Exit code: 0x0` and no restart. The user reported that the shortcuts launch Vixen, that the install folder contains 158 `.pdb` files (the same as `Release\Output`), and that `wwwroot\fonts\glyphicons-halflings-regular.ttf` exists.
+
+Scenario B. In the same sandbox the user rendered a Liquid effect and ran beat/bar detection on an audio file. Both worked, with no load or missing-runtime error. The installed Visual C++ entries reported by the user:
+
+    Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37029   14.52.37029    {24486C0E-319F-4DF7-A234-5F6B153E4846}
+    Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37029      14.52.37029    {B3040AC3-4248-4745-83E9-DD2B95B3CF73}
+    Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37029     14.52.37029.0  {be2c4202-8de2-4274-95c7-ef71b2bfdcad}
+
+In the repair run, the log shows `Setting version variable 'VC_VER_x64' to value '14.52.37029'`, `DOT_NET_VER` and `ASP_NET_VER` `10.0.16`, all three prerequisites `Present` with `execute: None`, and the MSI repaired with `0x0`. This confirms that the upgrade code `36F68A90-…` in `ProductSearch` matches the 14.52 runtime, so the runtime is not reinstalled on every run.
+
+Scenario C. The user installed the runtimes manually first, then ran the setup. The log shows `VC_VER_x64` `14.52.37029`, `DOT_NET_VER` and `ASP_NET_VER` `10.0.16`, all three `Present` with `execute: None`, and only the Vixen MSI installed (`0x0`). First run, with the default caching, deviated from the plan: the log had `Acquiring package` and `Verified acquired payload` lines for all three prerequisites, because Burn caches every package (`cache: Vital`, default `Cache="keep"`) even when it does not run it. A machine that already has the runtimes therefore still needed internet access and downloaded about 90 MB. The v5 baseline set no `Cache` value on its two .NET packages either, so they most likely behaved the same way (not tested on v5). The user decided this must be fixed. The fix is `Cache="remove"` on the three ExePackages. Retest (`scenario-C-cache-remove.log`, against the bundle with SHA-256 `58A416FB…1858`): the same detection, no `Acquiring package` line for any prerequisite, only the Vixen MSI and its cabinet verified and installed (`0x0`), `Exit code: 0x0`. The user also reported that a prerequisite missing at install time was still downloaded and installed as before, and that an offline sandbox with the runtimes pre-installed from locally cached installers installed Vixen cleanly with no network.
+
+Scenario D. The setup failed during the first download (`VCRedist_x64` from `aka.ms`) with `Error 0x80072ee7`, `Failed to acquire payload: VCRedist_x64`, `Apply complete, result: 0x80072ee7`, exit code `0x2ee7`. Burn then removed its cached package and its bundle registration; no package was executed. The user confirmed that no Vixen installation or registry entry remains. The error dialog originally read "Setup Failed", "One or more issues caused the setup to fail. Please fix the issues and then retry setup. For more information see the log file.", and `0x80072ee7 - Unspecified error`, with no mention of the network. The user decided to improve it. The last line is produced by the bootstrapper application from the Windows error code and cannot be changed from the theme. The paragraph above it is the `FailureHyperlinkLogText` string, which now reads "One or more issues caused the setup to fail. If setup could not download a required component, check your internet connection and then retry setup. For more information see the log file." The text is shown for every failure, because a theme cannot test the error code. The user retested the no-network sandbox without the prerequisites and confirmed the new text is shown.
+Scenario E. The v5 setup installed Visual C++ 14.50.35719, the 10.0.3 .NET runtimes and Vixen 0.0.1 (all applied `0x0`). The v7 setup then logged `Detected related bundle: {D6200110-9966-49E9-A5B3-812007F57426}, type: Upgrade, version: 0.0.1` and `Detected related package: {7AC3F16C-…}, version: 0.0.1 operation: MajorUpgrade`. With `VC_VER_x64` 14.50.35719 and `DOT_NET_VER`/`ASP_NET_VER` 10.0.3, the three conditions evaluated false against the new minimums, and Visual C++ 14.52.37029 and the 10.0.16 runtimes were downloaded and installed (`0x0`). The 0.0.2 MSI installed, the old bundle was uninstalled (`0x0`), and the bundle ended with `Exit code: 0x0`. The user confirmed one "Vixen Test" entry at 0.0.2, `Vixen.Application.exe` file version `0.0.2.0`, working shortcuts, and that Vixen launches.
+
+Scenario F. The user uninstalled "Vixen Test" in the scenario E sandbox. The install folder, Start-menu entry, desktop shortcut and `HKCU\Software\Vixen Lights\Vixen Test` values were removed. The Microsoft runtimes remain, as expected for permanent packages.
 
 ## Raw artifacts
 
@@ -153,4 +178,5 @@ To be attached to VIX-4061 in Milestone 9 as `vix-4061-evidence.zip`, built from
     v5\pe-architecture.csv, v7\pe-architecture.csv   PE machine-type tables
     v7\msi-hash-diffs.txt             paths whose hashes differ from v5
     v7\msi-file-table-proof.txt       MSI File table counts and Glyphicons rows
+    sandbox-logs\scenario-*.log       Burn logs for scenarios A to E (the .msi sub-logs are included)
     v7\prerequisite-verification.txt  prerequisite script output

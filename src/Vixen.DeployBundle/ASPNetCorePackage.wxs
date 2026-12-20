@@ -10,7 +10,8 @@
 																		InstallArguments="/norestart /quiet"
 																		DetectCondition="ASP_NET_VER &gt;= v10.0.16"
 																		InstallCondition="VersionNT64"
-																		Permanent="yes">
+																		Permanent="yes"
+																		Cache="remove">
 								<ExePackagePayload DownloadUrl="https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/10.0.16/aspnetcore-runtime-10.0.16-win-x64.exe"
 																											Hash="168a5b85912e6c62ab53bffe8b8e286205afca5b9c03a82e53c2e0395fa47c45b8892fea3a9cee1f4677b47751acde2ccacecd85fd977715c7352b430ab7e764"
 																											Name="aspnetcore-runtime-10.0.16-win-x64.exe"
