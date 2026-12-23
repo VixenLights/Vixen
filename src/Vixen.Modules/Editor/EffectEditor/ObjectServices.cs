@@ -133,7 +133,7 @@ namespace VixenModules.Editor.EffectEditor
 			foreach (var pData in props)
 			{
 				var descriptors = targets.Select(target => MetadataRepository.GetProperty(target, pData.Name).Descriptor);
-				merged.Add(new MergedPropertyDescriptor(descriptors.ToArray()));
+				merged.Add(new EffectMergedPropertyDescriptor(descriptors.ToArray()));
 			}
 
 			return merged;

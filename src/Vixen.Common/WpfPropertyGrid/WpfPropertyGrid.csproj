@@ -2,10 +2,34 @@
 		<PropertyGroup>
 				<RootNamespace>System.Windows.Controls.WpfPropertyGrid</RootNamespace>
 				<AssemblyName>System.Windows.Controls.WpfPropertyGrid</AssemblyName>
-				<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+				<AssemblyTitle>WPF PropertyGrid</AssemblyTitle>
+				<Product>WPF PropertyGrid</Product>
+				<Description>WPF PropertyGrid Control</Description>
+				<Copyright>Copyright © 2010-2011 Denys Vuika</Copyright>
+				<NeutralLanguage>en-US</NeutralLanguage>
 				<UseWPF>true</UseWPF>
 				<ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
 		</PropertyGroup>
+		<ItemGroup>
+				<AssemblyAttribute Include="System.Windows.ThemeInfoAttribute">
+						<_Parameter1>System.Windows.ResourceDictionaryLocation.None</_Parameter1>
+						<_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+						<_Parameter2>System.Windows.ResourceDictionaryLocation.SourceAssembly</_Parameter2>
+						<_Parameter2_IsLiteral>true</_Parameter2_IsLiteral>
+				</AssemblyAttribute>
+				<AssemblyAttribute Include="System.Windows.Markup.XmlnsDefinitionAttribute">
+						<_Parameter1>http://schemas.denisvuyka.wordpress.com/wpfpropertygrid</_Parameter1>
+						<_Parameter2>System.Windows.Controls.WpfPropertyGrid</_Parameter2>
+				</AssemblyAttribute>
+				<AssemblyAttribute Include="System.Windows.Markup.XmlnsDefinitionAttribute">
+						<_Parameter1>http://schemas.denisvuyka.wordpress.com/wpfpropertygrid</_Parameter1>
+						<_Parameter2>System.Windows.Controls.WpfPropertyGrid.Controls</_Parameter2>
+				</AssemblyAttribute>
+				<AssemblyAttribute Include="System.Windows.Markup.XmlnsDefinitionAttribute">
+						<_Parameter1>http://schemas.denisvuyka.wordpress.com/wpfpropertygrid</_Parameter1>
+						<_Parameter2>System.Windows.Controls.WpfPropertyGrid.Design</_Parameter2>
+				</AssemblyAttribute>
+		</ItemGroup>
 		<ItemGroup>
 				<AppDesigner Include="Properties\" />
 		</ItemGroup>
@@ -18,9 +42,6 @@
 		</ItemGroup>
 		<ItemGroup>
 				<Page Remove="ValueEditors\EditorResources.xaml" />
-		</ItemGroup>
-		<ItemGroup>
-		  <PackageReference Include="MessagePack" />
 		</ItemGroup>
 		<ItemGroup>
 		  <ProjectReference Include="..\WPFCommon\WPFCommon.csproj" />

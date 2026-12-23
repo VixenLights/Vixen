@@ -16,7 +16,7 @@
 
 using System.Collections;
 using System.ComponentModel;
-using VixenModules.Editor.EffectEditor.Internal;
+using Common.WPFCommon.PropertyGrid;
 using VixenModules.Editor.EffectEditor.Metadata;
 using VixenModules.Editor.EffectEditor.PropertyEditing.Filters;
 
