@@ -2,15 +2,27 @@
 		<PropertyGroup>
 				<RootNamespace>System.Windows.Controls.WpfPropertyGrid.Themes</RootNamespace>
 				<AssemblyName>System.Windows.Controls.WpfPropertyGrid.Themes</AssemblyName>
-				<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+				<AssemblyTitle>WpfPropertyGrid.Themes</AssemblyTitle>
+				<Product>WpfPropertyGrid.Themes</Product>
+				<Description>Themes for WPF Property Grid</Description>
+				<Copyright>Copyright © 2010-2011 Denys Vuika</Copyright>
 				<UseWPF>true</UseWPF>
 				<ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
 		</PropertyGroup>
 		<ItemGroup>
-				<AppDesigner Include="Properties\" />
+				<AssemblyAttribute Include="System.Windows.ThemeInfoAttribute">
+						<_Parameter1>System.Windows.ResourceDictionaryLocation.None</_Parameter1>
+						<_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+						<_Parameter2>System.Windows.ResourceDictionaryLocation.SourceAssembly</_Parameter2>
+						<_Parameter2_IsLiteral>true</_Parameter2_IsLiteral>
+				</AssemblyAttribute>
+				<AssemblyAttribute Include="System.Windows.Markup.XmlnsDefinitionAttribute">
+						<_Parameter1>http://schemas.denisvuyka.wordpress.com/wpfpropertygrid</_Parameter1>
+						<_Parameter2>System.Windows.Controls.WpfPropertyGrid.Themes</_Parameter2>
+				</AssemblyAttribute>
 		</ItemGroup>
 		<ItemGroup>
-		  <PackageReference Include="MessagePack" />
+				<AppDesigner Include="Properties\" />
 		</ItemGroup>
 		<ItemGroup>
 				<ProjectReference Include="..\WpfPropertyGrid\WpfPropertyGrid.csproj" />
