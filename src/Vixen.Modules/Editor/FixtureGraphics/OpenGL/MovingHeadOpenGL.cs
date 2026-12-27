@@ -1,10 +1,9 @@
 ﻿using Common.Controls.ColorManagement.ColorModels;
-using QuickFont;
-using QuickFont.Configuration;
 using System.Drawing;
 using OpenTK.Mathematics;
 using VixenModules.Preview.VixenPreview.Fixtures.Geometry;
 using VixenModules.Editor.FixtureGraphics.OpenGL.Shaders;
+using VixenModules.Editor.FixtureGraphics.OpenGL.Text;
 using VixenModules.Editor.FixtureGraphics.OpenGL.Volumes;
 using Rectangle = VixenModules.Editor.FixtureGraphics.OpenGL.Volumes.Rectangle;
 
@@ -20,15 +19,15 @@ namespace VixenModules.Editor.FixtureGraphics.OpenGL
 		/// <summary>
 		/// Constructor
 		/// </summary>
+		/// <remarks>
+		/// Acquires a reference to the shared, reference counted FontStashSharp legend resources.
+		/// The preview's OpenGL context must be current.
+		/// </remarks>
 		public MovingHeadOpenGL()
-		{			
-			// If the QFont libraries have not been created then...
-			if (_qFontDrawing == null)
-			{
-				// Load the font
-				_qFont = new QFont(Environment.GetFolderPath(Environment.SpecialFolder.Fonts) + "\\cour.ttf", 32, new QFontBuilderConfiguration(true));				
-				_qFontDrawing = new QFontDrawing(); 
-			}
+		{
+			// Take a reference to the shared legend font and renderer
+			LegendTextResources.Acquire();
+			_holdsLegendResources = true;
 
 			// Create the collections for the volumes
 			_grayVolumes = new List<IVolume>();
@@ -49,21 +48,12 @@ namespace VixenModules.Editor.FixtureGraphics.OpenGL
 
 		#endregion
 
-		#region Static Fields
-
-		/// <summary>
-		/// Font library used to draw the legend.
-		/// </summary>
-		private static QFont _qFont;
-
-		/// <summary>
-		/// Drawing library used to draw the legend.
-		/// </summary>
-		private static QFontDrawing _qFontDrawing;
-
-		#endregion
-
 		#region Fields
+
+		/// <summary>
+		/// True while this instance holds a reference to the shared legend text resources.
+		/// </summary>
+		private bool _holdsLegendResources;
 
 		/// <summary>
 		/// Maintains geometry constants for the moving head fixture.
@@ -655,30 +645,37 @@ namespace VixenModules.Editor.FixtureGraphics.OpenGL
 
 		/// <summary>
 		/// Refer to interface documentation.
-		/// </summary>		
+		/// </summary>
+		/// <remarks>
+		/// The legend is drawn with FontStashSharp using the shared, reference counted
+		/// <see cref="LegendTextResources"/>. Nothing is drawn when the legend is empty or no font is available.
+		/// </remarks>
 		public void DrawLegend(
-			int translateX, 
-			int translateY, 		
-			Matrix4 projectionMatrix, 
+			int translateX,
+			int translateY,
+			Matrix4 projectionMatrix,
 			Matrix4 viewMatrix)
-		{			
+		{
 			// If the legend is to be drawn then...
 			if (MovingHead.IncludeLegend)
 			{
-				// Clear the font drawing primitives
-				_qFontDrawing.DrawingPrimitives.Clear();	
-						
+				// Nothing to draw if there is no text or no font
+				if (string.IsNullOrEmpty(MovingHead.Legend) || LegendTextResources.Font == null || LegendTextResources.Renderer == null)
+				{
+					return;
+				}
+
 				// Determine the position of the legend text
 				Vector3 positionOfText = new Vector3(
 					(float)(translateX + _geometry.GetBaseLegendXPosition()),
-					(float)(translateY -1.0 * _geometry.GetBottomOfViewport()),  
+					(float)(translateY -1.0 * _geometry.GetBottomOfViewport()),
 					(float)-_geometry.GetBaseDepth());
-				
+
 				// Draw the text
-				_qFontDrawing.Print(_qFont, MovingHead.Legend, positionOfText, QFontAlignment.Left, MovingHead.LegendColor);
-				_qFontDrawing.RefreshBuffers();
-				_qFontDrawing.ProjectionMatrix = viewMatrix * projectionMatrix;				
-				_qFontDrawing.Draw();
+				GLTextRenderer renderer = LegendTextResources.Renderer;
+				renderer.Begin(LegendTextLayout.CreateModelMatrix(positionOfText), viewMatrix, projectionMatrix);
+				LegendTextResources.Font.DrawText(renderer, MovingHead.Legend, System.Numerics.Vector2.Zero, LegendTextLayout.ToFSColor(MovingHead.LegendColor), characterSpacing: LegendTextLayout.CharacterSpacing);
+				renderer.End();
 			}
 		}
 
@@ -687,26 +684,20 @@ namespace VixenModules.Editor.FixtureGraphics.OpenGL
 		#region IDisposable 
 
 		/// <summary>
-		/// Refer to MSDN documentation.
+		/// Releases this moving head's reference to the shared legend text resources.
 		/// </summary>
+		/// <remarks>
+		/// The shared resources are destroyed only when the last moving head releases them. Safe to call more than once.
+		/// </remarks>
 		public void Dispose()
-		{			
-			// If the QFont library has not been disposed of then...
-			if (_qFont != null)
+		{
+			// If this instance still holds a reference to the legend resources then...
+			if (_holdsLegendResources)
 			{
-				// Dispose of the library
-				_qFont.Dispose();
-				_qFont = null;
+				// Release the reference
+				LegendTextResources.Release();
+				_holdsLegendResources = false;
 			}
-
-			// If the QFont Drawing library has not been disposed of then...
-			if (_qFontDrawing != null)
-			{
-				// Dispose of the library
-				_qFontDrawing.Dispose();
-				QFontDrawing.DisposeStaticState();
-				_qFontDrawing = null;
-			}						
 		}
 
 		#endregion

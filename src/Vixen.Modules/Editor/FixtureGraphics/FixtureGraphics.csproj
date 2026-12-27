@@ -8,6 +8,7 @@
 		<ItemGroup>
 				<PackageReference Include="Catel.Core" />
 				<PackageReference Include="Catel.MVVM" />
+				<PackageReference Include="FontStashSharp.PlatformAgnostic" />
 				<PackageReference Include="OpenTK" />
 		</ItemGroup>
 
@@ -18,12 +19,6 @@
 				<ProjectReference Include="..\..\..\Vixen.Core\Vixen.Core.csproj" />
 				<ProjectReference Include="..\..\App\FixtureSpecificationManager\FixtureSpecificationManager.csproj" />
 				<ProjectReference Include="..\..\App\Fixture\Fixture.csproj" />
-		</ItemGroup>
-
-		<ItemGroup>
-		  <Reference Include="QuickFont">
-		    <HintPath>..\..\..\Vixen.Common\Libraries\QuickFont.dll</HintPath>
-		  </Reference>
 		</ItemGroup>
 
 </Project>

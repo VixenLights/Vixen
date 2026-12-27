@@ -12,6 +12,7 @@
     <PackageVersion Include="DockPanelSuite" Version="3.1.1" />
     <PackageVersion Include="DockPanelSuite.ThemeVS2015" Version="3.1.1" />
     <PackageVersion Include="Fody" Version="6.9.3" />
+    <PackageVersion Include="FontStashSharp.PlatformAgnostic" Version="1.6.2" />
     <PackageVersion Include="FTD2XX.Net" Version="1.2.1" />
     <PackageVersion Include="gong-wpf-dragdrop" Version="4.0.0" />
     <PackageVersion Include="LoadAssembliesOnStartup.Fody" Version="4.7.0" />
