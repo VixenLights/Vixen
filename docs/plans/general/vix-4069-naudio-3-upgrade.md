@@ -22,7 +22,7 @@ Two user-visible improvements come with it:
 
 - [x] (2026-12-27) Read VIX-4069. Inventoried every NAudio usage. Checked NuGet versions and dependencies. Read the NAudio 3 migration guide, release notes and the 3.4 source signatures. Recorded the user decisions: move to WasapiPlayer, and fall back to shared mode.
 - [x] (2026-12-27) Milestone 1: Synced the VIX-4069 description (Summary, Requirements, Acceptance Criteria, Test Plan). The edit response confirms the new description; summary unchanged, status unchanged (Accepted), Fix Version left empty.
-- [ ] Milestone 2: Characterization tests on NAudio 2.3.
+- [x] (2026-12-27) Milestone 2: Characterization tests on NAudio 2.3. Baseline was 1300 passed. Added six test files under `src/Vixen.Tests/AudioPlayer/` (23 new cases). The suite now reports 1323 passed, 0 failed. No production file changed. Awaiting manual review and commit.
 - [ ] Milestone 3: Upgrade packages and migrate the APIs that break the build.
 - [ ] Milestone 4: Move playback to WasapiPlayer with a shared-mode fallback.
 - [ ] Milestone 5: End-to-end validation.
