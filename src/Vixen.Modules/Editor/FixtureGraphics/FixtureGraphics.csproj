@@ -21,9 +21,6 @@
 		</ItemGroup>
 
 		<ItemGroup>
-		  <Reference Include="OpenTK.WinForms">
-		    <HintPath>..\..\..\Vixen.Common\Libraries\OpenTK.WinForms.dll</HintPath>
-		  </Reference>
 		  <Reference Include="QuickFont">
 		    <HintPath>..\..\..\Vixen.Common\Libraries\QuickFont.dll</HintPath>
 		  </Reference>
