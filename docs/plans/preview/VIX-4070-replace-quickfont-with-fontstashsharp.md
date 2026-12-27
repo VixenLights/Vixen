@@ -21,7 +21,7 @@ After this change, legends look and behave exactly as before. They are drawn wit
 
 - [x] (2026-12-27) Milestone 1: JIRA issue VIX-4070 created with summary, scope and acceptance criteria. The user confirmed it is correct; no update required.
 - [x] (2026-12-27) Milestone 2: Unit tests for `LegendTextLayout` written first. Test file added; the build fails with CS0234 for the missing `VixenModules.Editor.FixtureGraphics.OpenGL.Text` namespace, as expected. Committed in bcdccc2c1.
-- [ ] Milestone 3: Baseline screenshots captured; FontStashSharp renderer implemented; `MovingHeadOpenGL` switched over; legends visually match the baseline.
+- [x] (2026-12-27) Milestone 3 (code): package added, `Text` types implemented, `MovingHeadOpenGL` switched over; Debug build and all 1301 tests pass (8 new). **Manual preview checks passed (2026-12-27).**
 - [ ] Milestone 4: QuickFont, SharpFont and FreeType removed from the repository, the build output and the installer.
 - [ ] Milestone 5: JIRA validation comment posted.
 - [ ] After merge (manual, maintainer): archive github.com/VixenLights/QuickFont and github.com/VixenLights/SharpFont.
@@ -61,13 +61,16 @@ After this change, legends look and behave exactly as before. They are drawn wit
 - Decision: put pure logic in a public static `LegendTextLayout` class and test it from `src/Vixen.Tests`.
   Rationale: `Vixen.Tests` already references `VixenPreview`, which references `FixtureGraphics`, so the types are reachable with no new project reference. Public members get XML docs per the `csharp-docs` skill.
   Date/Author: 2026-12-27 / Claude
+- Decision: tighten letter spacing with `LegendTextLayout.CharacterSpacing = -5f` (passed as `characterSpacing` to `DrawText`); keep `FontEmPixelSize` at 32 pt / 96 DPI.
+  Rationale: the visual comparison against the baseline showed FontStashSharp spacing noticeably wider than QuickFont. The user judged -5 px good. The remaining wider gap after the comma and space (QuickFont appeared to narrow them; Courier cells are fixed width here) was accepted as is; word-by-word drawing was considered and declined.
+  Date/Author: 2026-12-27 / user + Claude
 - Decision: the JIRA specification milestone (M1) is complete without changes.
   Rationale: the user reviewed VIX-4070 and stated the description is correct.
   Date/Author: 2026-12-27 / user
 
 ## Outcomes & Retrospective
 
-Not started. Fill in at the end of each milestone and at completion.
+Milestone 3 code complete. Deviations: `FontSystem.GetFont` returns `SpriteFontBase` (not `DynamicSpriteFont`), so `LegendTextResources.Font` is `SpriteFontBase?`; `FontSystemSettings.PremultiplyAlpha` is obsolete in 1.6.2, so `GlyphRenderResult = NonPremultiplied` is used instead; FixtureGraphics has neither nullable nor implicit usings enabled, so the new files use `#nullable enable` and an explicit `using System.IO;`; NLog resolved transitively. Visual comparison not yet done.
 
 ## Context and Orientation
 

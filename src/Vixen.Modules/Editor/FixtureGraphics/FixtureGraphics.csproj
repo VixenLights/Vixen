@@ -8,6 +8,7 @@
 		<ItemGroup>
 				<PackageReference Include="Catel.Core" />
 				<PackageReference Include="Catel.MVVM" />
+				<PackageReference Include="FontStashSharp.PlatformAgnostic" />
 				<PackageReference Include="OpenTK" />
 		</ItemGroup>
 
