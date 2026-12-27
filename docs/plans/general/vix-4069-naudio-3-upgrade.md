@@ -24,7 +24,7 @@ Two user-visible improvements come with it:
 - [x] (2026-12-27) Milestone 1: Synced the VIX-4069 description (Summary, Requirements, Acceptance Criteria, Test Plan). The edit response confirms the new description; summary unchanged, status unchanged (Accepted), Fix Version left empty.
 - [x] (2026-12-27) Milestone 2: Characterization tests on NAudio 2.3. Baseline was 1300 passed. Added six test files under `src/Vixen.Tests/AudioPlayer/` (23 new cases). The suite now reports 1323 passed, 0 failed. No production file changed. Awaiting manual review and commit.
 - [x] (2026-12-27) Milestone 3: Upgraded to NAudio 3.4.0 / NAudio.Vorbis 3.0.0 and migrated Span Read and the notification client. Release build: 0 errors; the only NAudio warning is CS0618 for WasapiOut (removed in M4). Tests: 1323 passed, 0 failed, no test files changed. Awaiting manual review, smoke test and commit.
-- [ ] Milestone 4: Move playback to WasapiPlayer with a shared-mode fallback.
+- [x] (2026-12-27) Milestone 4: Replaced WasapiOut with WasapiPlayerBuilder and added the shared-mode fallback in CoreAudioPlayer. Pre-check of WasapiPlayer.cs on NAudio main confirmed Dispose skips the join on the play thread and Volume uses session volume in both modes. Release build: 0 errors, no NAudio obsolete warnings. Tests: 1323 passed, 0 failed. Manual verification pending.
 - [ ] Milestone 5: End-to-end validation.
 - [ ] Milestone 6: JIRA final sync and validation comment.
 
