@@ -32,8 +32,6 @@
     <PackageVersion Include="OpenTK" Version="4.9.4" />
     <PackageVersion Include="OpenTK.GLControl" Version="4.0.2" />
     <PackageVersion Include="OpenTK.Windowing.Common" Version="4.9.4" />
-    <PackageVersion Include="Orc.Controls" Version="5.4.1" />
-    <PackageVersion Include="Orc.SystemInfo" Version="5.1.0" />
     <PackageVersion Include="Orc.Wizard" Version="5.2.0" />
     <PackageVersion Include="Orchestra.Core" Version="7.3.0" />
     <PackageVersion Include="Svg" Version="3.4.8" />

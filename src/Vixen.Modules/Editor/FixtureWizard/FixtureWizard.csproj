@@ -19,8 +19,6 @@
 				<PackageReference Include="LoadAssembliesOnStartup.Fody" PrivateAssets="all" />				
 				<PackageReference Include="ModuleInit.Fody" PrivateAssets="all" />
 				<PackageReference Include="Obsolete.Fody" PrivateAssets="all" />
-				<PackageReference Include="Orc.Controls" />
-				<PackageReference Include="Orc.SystemInfo" />
 				<PackageReference Include="Orc.Wizard" />
 				<PackageReference Include="Orchestra.Core" />
 		</ItemGroup>
