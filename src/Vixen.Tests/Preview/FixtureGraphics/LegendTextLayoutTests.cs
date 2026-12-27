@@ -13,16 +13,15 @@ namespace Vixen.Tests.Preview.FixtureGraphics
 		private const string FontsFolder = @"C:\Windows\Fonts";
 
 		/// <summary>
-		/// Verifies that Courier New is chosen when it is installed.
+		/// Verifies that Times New Roman is chosen when it is installed.
 		/// </summary>
 		[Fact]
-		public void ResolveFontPath_WhenCourierNewExists_ReturnsCourierNew()
+		public void ResolveFontPath_WhenTimesNewRomanExists_ReturnsTimesNewRoman()
 		{
 			// Arrange
 			var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 			{
-				Path.Combine(FontsFolder, "cour.ttf"),
-				Path.Combine(FontsFolder, "consola.ttf"),
+				Path.Combine(FontsFolder, "times.ttf"),
 				Path.Combine(FontsFolder, "arial.ttf")
 			};
 
@@ -30,25 +29,23 @@ namespace Vixen.Tests.Preview.FixtureGraphics
 			var result = LegendTextLayout.ResolveFontPath(FontsFolder, existing.Contains);
 
 			// Assert
-			Assert.Equal(Path.Combine(FontsFolder, "cour.ttf"), result);
+			Assert.Equal(Path.Combine(FontsFolder, "times.ttf"), result);
 		}
 
 		/// <summary>
-		/// Verifies the fallback order when Courier New is missing.
+		/// Verifies that Arial is used when Times New Roman is missing.
 		/// </summary>
-		[Theory]
-		[InlineData("consola.ttf", "consola.ttf")]
-		[InlineData("arial.ttf", "arial.ttf")]
-		public void ResolveFontPath_WhenCourierNewMissing_ReturnsFirstAvailableFallback(string available, string expected)
+		[Fact]
+		public void ResolveFontPath_WhenTimesNewRomanMissing_ReturnsArial()
 		{
 			// Arrange
-			var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine(FontsFolder, available) };
+			var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine(FontsFolder, "arial.ttf") };
 
 			// Act
 			var result = LegendTextLayout.ResolveFontPath(FontsFolder, existing.Contains);
 
 			// Assert
-			Assert.Equal(Path.Combine(FontsFolder, expected), result);
+			Assert.Equal(Path.Combine(FontsFolder, "arial.ttf"), result);
 		}
 
 		/// <summary>

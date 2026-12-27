@@ -64,6 +64,9 @@ After this change, legends look and behave exactly as before. They are drawn wit
 - Decision: tighten letter spacing with `LegendTextLayout.CharacterSpacing = -5f` (passed as `characterSpacing` to `DrawText`); keep `FontEmPixelSize` at 32 pt / 96 DPI.
   Rationale: the visual comparison against the baseline showed FontStashSharp spacing noticeably wider than QuickFont. The user judged -5 px good. The remaining wider gap after the comma and space (QuickFont appeared to narrow them; Courier cells are fixed width here) was accepted as is; word-by-word drawing was considered and declined.
   Date/Author: 2026-12-27 / user + Claude
+- Decision: use Times New Roman (`times.ttf`), falling back to Arial (`arial.ttf`), instead of Courier New, and set `CharacterSpacing` to -3f.
+  Rationale: a proportional font gives the comma and space their natural narrow widths, which the user preferred over the monospaced look; both fonts ship with every Windows install. This supersedes the Courier New / Consolas / Arial list and the -5f spacing in earlier entries and in the plan's font-resolution tests.
+  Date/Author: 2026-12-27 / user + Claude
 - Decision: the JIRA specification milestone (M1) is complete without changes.
   Rationale: the user reviewed VIX-4070 and stated the description is correct.
   Date/Author: 2026-12-27 / user

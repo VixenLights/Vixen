@@ -23,12 +23,12 @@ namespace VixenModules.Editor.FixtureGraphics.OpenGL.Text
 		/// <remarks>
 		/// FontStashSharp's default spacing looked wider than the previous renderer's, so the legend is tightened slightly.
 		/// </remarks>
-		public const float CharacterSpacing = -5f;
+		public const float CharacterSpacing = -3f;
 
 		/// <summary>
 		/// Font file names tried in order inside the Windows fonts folder.
 		/// </summary>
-		public static IReadOnlyList<string> PreferredFontFileNames { get; } = new[] { "cour.ttf", "consola.ttf", "arial.ttf" };
+		public static IReadOnlyList<string> PreferredFontFileNames { get; } = ["times.ttf", "arial.ttf"];
 
 		/// <summary>
 		/// Finds the first preferred font file that exists.

@@ -46,7 +46,7 @@ namespace VixenModules.Editor.FixtureGraphics.OpenGL.Text
 				string? fontPath = LegendTextLayout.ResolveFontPath(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), File.Exists);
 				if (fontPath == null)
 				{
-					Logging.Warn("No legend font (cour.ttf, consola.ttf or arial.ttf) was found; moving head legends will not be drawn.");
+					Logging.Warn("No legend font (times.ttf or arial.ttf) was found; moving head legends will not be drawn.");
 					return;
 				}
 
