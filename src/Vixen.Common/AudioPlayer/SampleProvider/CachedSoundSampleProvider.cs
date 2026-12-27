@@ -40,13 +40,31 @@ namespace Common.AudioPlayer.SampleProvider
 
 		public long Length => _source.AudioData.Length;
 
-		public int Read(float[] buffer, int offset, int count)
+		/// <summary>
+		/// Copies cached samples into the buffer starting at the current position.
+		/// </summary>
+		/// <param name="buffer">Array to fill</param>
+		/// <param name="offset">Offset into <paramref name="buffer"/> at which to start writing</param>
+		/// <param name="count">Maximum number of samples to read</param>
+		/// <returns>Number of samples read</returns>
+		public int Read(float[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+		/// <summary>
+		/// Copies cached samples into the buffer starting at the current position.
+		/// </summary>
+		/// <param name="buffer">Span to fill</param>
+		/// <returns>Number of samples read</returns>
+		public int Read(Span<float> buffer)
 		{
-			var availableSamples = Length - _position;
-			var samplesToCopy = Math.Min(availableSamples, count);
-			Array.Copy(_source.AudioData, _position, buffer, offset, samplesToCopy);
+			var samplesToCopy = (int)Math.Min(Length - _position, buffer.Length);
+			if (samplesToCopy <= 0)
+			{
+				return 0;
+			}
+
+			_source.AudioData.AsSpan((int)_position, samplesToCopy).CopyTo(buffer);
 			_position += samplesToCopy;
-			return (int)samplesToCopy;
+			return samplesToCopy;
 		}
 
 		public WaveFormat WaveFormat => _source.WaveFormat;

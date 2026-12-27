@@ -20,7 +20,7 @@ namespace Common.AudioPlayer
         private string _lastDefaultDeviceChanged;
         private AudioPreferences _preferences;
         private readonly MMDeviceEnumerator _mmDeviceEnumerator;
-        private readonly MMNotificationClient _mmNotificationClient;
+        private readonly MMDeviceNotificationClient _mmNotificationClient;
 
         static AudioOutputManager()
         {
@@ -30,7 +30,7 @@ namespace Common.AudioPlayer
         protected AudioOutputManager()
         {
             _mmDeviceEnumerator = new MMDeviceEnumerator();
-            _mmNotificationClient = new MMNotificationClient(_mmDeviceEnumerator);
+            _mmNotificationClient = _mmDeviceEnumerator.CreateNotificationClient(useSynchronizationContext: false);
             Activate();
         }
 
@@ -50,6 +50,8 @@ namespace Common.AudioPlayer
 	        _mmNotificationClient.DeviceRemoved -= _mmNotificationClient_DeviceRemoved;
 	        _mmNotificationClient.DeviceStateChanged -= _mmNotificationClient_DeviceStateChanged;
 	        _mmNotificationClient.DeviceAdded -= _mmNotificationClient_DeviceAdded;
+	        _mmNotificationClient.Dispose();
+	        _mmDeviceEnumerator.Dispose();
             SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
         }
 
@@ -287,7 +289,7 @@ namespace Common.AudioPlayer
         private void _mmNotificationClient_DeviceStateChanged(object sender, DeviceStateChangedEventArgs e)
         {
             RefreshAudioOutputProxy();
-            if (_currentDeviceId == e.DeviceId && e.DeviceState != DeviceState.Active)
+            if (_currentDeviceId == e.DeviceId && e.NewState != DeviceState.Active)
             {
                 OnRefreshSoundOut();
             }

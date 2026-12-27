@@ -78,12 +78,14 @@ namespace Common.AudioPlayer.SampleProvider
         }
 
         [SuppressMessage("ReSharper", "CompareOfFloatsByEqualityOperator")]
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
 	        if (_rate == 1.0f && _tempo == 1.0f)
             {
-                return PassThroughRead(buffer, offset, count);
+                return PassThroughRead(buffer);
             }
+
+            var count = buffer.Length;
 
             lock (_lockObject)
             {
@@ -100,7 +102,7 @@ namespace Common.AudioPlayer.SampleProvider
                 {
                     if (_soundTouch.NumberOfSamplesAvailable == 0)
                     {
-                        var readFromSource = _sampleSource.Read(_sourceReadBuffer, 0, _sourceReadBuffer.Length);
+                        var readFromSource = _sampleSource.Read(_sourceReadBuffer.AsSpan());
                         if (readFromSource == 0)
                         {
                             endOfSource = true;
@@ -115,7 +117,7 @@ namespace Common.AudioPlayer.SampleProvider
 
                     for (int n = 0; n < received; n++)
                     {
-                        buffer[offset + samplesRead++] = _soundTouchReadBuffer[n];
+                        buffer[samplesRead++] = _soundTouchReadBuffer[n];
                     }
 
                     if (received == 0 && endOfSource)
@@ -131,9 +133,9 @@ namespace Common.AudioPlayer.SampleProvider
         /// <inheritdoc />
         public WaveFormat WaveFormat => _sampleSource.WaveFormat;
 
-        public int PassThroughRead(float[] buffer, int offset, int count)
+        public int PassThroughRead(Span<float> buffer)
         {
-            return _sampleSource.Read(buffer, offset, count);
+            return _sampleSource.Read(buffer);
         }
 
     }

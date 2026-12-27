@@ -20,10 +20,14 @@ namespace VixenModules.Media.Audio.SampleProviders
 		/// <param name="offset"></param>
 		/// <param name="count"></param>
 		/// <returns></returns>
-		public int Read(float[] buffer, int offset, int count)
-		{
-			return _sourceProvider.Read(buffer, offset, count);
-		}
+		public int Read(float[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+		/// <summary>
+		/// Provides a multichannel to mono sample set by averaging all channels into a single channel.
+		/// </summary>
+		/// <param name="buffer">Span to fill with mono samples.</param>
+		/// <returns>Number of samples read.</returns>
+		public int Read(Span<float> buffer) => _sourceProvider.Read(buffer);
 
 		/// <inheritdoc />
 		public bool CanSeek { get; }
@@ -46,7 +50,7 @@ namespace VixenModules.Media.Audio.SampleProviders
 		{
 			if(offset + count > buffer.Length) throw new ArgumentOutOfRangeException(nameof(offset));
 			var temp = new float[count]; 
-			_sourceProvider.Read(temp, 0, count);
+			_sourceProvider.Read(temp.AsSpan());
 			for (int i = 0; i < temp.Length; i++)
 			{
 				buffer[offset++] = temp[i];
