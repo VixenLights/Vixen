@@ -21,10 +21,4 @@
 				<ProjectReference Include="..\..\App\Fixture\Fixture.csproj" />
 		</ItemGroup>
 
-		<ItemGroup>
-		  <Reference Include="QuickFont">
-		    <HintPath>..\..\..\Vixen.Common\Libraries\QuickFont.dll</HintPath>
-		  </Reference>
-		</ItemGroup>
-
 </Project>

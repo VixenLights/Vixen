@@ -22,7 +22,7 @@ After this change, legends look and behave exactly as before. They are drawn wit
 - [x] (2026-12-27) Milestone 1: JIRA issue VIX-4070 created with summary, scope and acceptance criteria. The user confirmed it is correct; no update required.
 - [x] (2026-12-27) Milestone 2: Unit tests for `LegendTextLayout` written first. Test file added; the build fails with CS0234 for the missing `VixenModules.Editor.FixtureGraphics.OpenGL.Text` namespace, as expected. Committed in bcdccc2c1.
 - [x] (2026-12-27) Milestone 3 (code): package added, `Text` types implemented, `MovingHeadOpenGL` switched over; Debug build and all 1301 tests pass (8 new). **Manual preview checks passed (2026-12-27).**
-- [ ] Milestone 4: QuickFont, SharpFont and FreeType removed from the repository, the build output and the installer.
+- [x] (2026-12-27) Milestone 4 (code): QuickFont, SharpFont and FreeType removed. Clean Release rebuild, 1301 tests and Deploy build pass; Release/Output and the MSI contain none of the three and all six FontStashSharp-chain DLLs. Manual Release-build check passed: zoom and pan work, legend stays attached and scales, hidden when Show Legend is off, three open/close cycles render, no GL errors. (No camera rotate control is exposed in the preview.)
 - [ ] Milestone 5: JIRA validation comment posted.
 - [ ] After merge (manual, maintainer): archive github.com/VixenLights/QuickFont and github.com/VixenLights/SharpFont.
 

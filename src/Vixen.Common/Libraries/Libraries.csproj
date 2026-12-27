@@ -6,22 +6,10 @@
 
   <ItemGroup>
     <None Remove="SoundTouch_x64.dll" />
-    <None Remove="QuickFont.dll" />
-    <None Remove="SharpFont.dll" />
-    <None Remove="freetype6.dll" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="SoundTouch_x64.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="QuickFont.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="SharpFont.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="freetype6.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
