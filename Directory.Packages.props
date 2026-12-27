@@ -15,19 +15,19 @@
     <PackageVersion Include="FTD2XX.Net" Version="1.2.1" />
     <PackageVersion Include="gong-wpf-dragdrop" Version="4.0.0" />
     <PackageVersion Include="LoadAssembliesOnStartup.Fody" Version="4.7.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
-    <PackageVersion Include="Microsoft.Win32.SystemEvents" Version="10.0.10" />
-    <PackageVersion Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="Microsoft.Win32.SystemEvents" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
     <PackageVersion Include="ModuleInit.Fody" Version="2.1.1" />
-    <PackageVersion Include="Moq" Version="4.20.72" />
+    <PackageVersion Include="Moq" Version="4.21.0" />
     <PackageVersion Include="NAudio.Core" Version="2.3.0" />
     <PackageVersion Include="NAudio.Vorbis" Version="1.5.0" />
     <PackageVersion Include="NAudio.Wasapi" Version="2.3.0" />
     <PackageVersion Include="NAudio.WinMM" Version="2.3.0" />
     <PackageVersion Include="NCalc2" Version="2.1.0" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageVersion Include="NLog" Version="6.1.4" />
-    <PackageVersion Include="NLog.Web.AspNetCore" Version="6.1.4" />
+    <PackageVersion Include="NLog" Version="6.2.2" />
+    <PackageVersion Include="NLog.Web.AspNetCore" Version="6.3.0" />
     <PackageVersion Include="Obsolete.Fody" Version="5.3.1" />
     <PackageVersion Include="OpenTK" Version="4.9.4" />
     <PackageVersion Include="OpenTK.GLControl" Version="4.0.2" />
@@ -37,15 +37,15 @@
     <PackageVersion Include="Orc.Wizard" Version="5.2.0" />
     <PackageVersion Include="Orchestra.Core" Version="7.3.0" />
     <PackageVersion Include="Svg" Version="3.4.8" />
-    <PackageVersion Include="System.Drawing.Common" Version="10.0.10" />
-    <PackageVersion Include="System.IO.Ports" Version="10.0.10" />
+    <PackageVersion Include="System.Drawing.Common" Version="11.0.1" />
+    <PackageVersion Include="System.IO.Ports" Version="11.0.1" />
     <PackageVersion Include="System.Reactive" Version="7.0.0" />
     <PackageVersion Include="Zstandard.Net" Version="1.1.7" />
     <PackageVersion Include="WixToolset.Bal.wixext" Version="7.0.1" />
     <PackageVersion Include="WixToolset.Netfx.wixext" Version="7.0.1" />
     <PackageVersion Include="WixToolset.Util.wixext" Version="7.0.1" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
-    <PackageVersion Include="Xunit.StaFact" Version="3.0.13" />
-    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="Xunit.StaFact" Version="4.0.24" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>
