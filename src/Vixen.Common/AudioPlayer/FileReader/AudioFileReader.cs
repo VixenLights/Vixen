@@ -1,4 +1,5 @@
-﻿using NAudio.Wave.SampleProviders;
+﻿using System.Runtime.InteropServices;
+using NAudio.Wave.SampleProviders;
 using NAudio.Wave;
 using NLog;
 
@@ -126,13 +127,18 @@ namespace Common.AudioPlayer.FileReader
 		/// <param name="offset">Offset into buffer</param>
 		/// <param name="count">Number of bytes required</param>
 		/// <returns>Number of bytes read</returns>
-		public override int Read(byte[] buffer, int offset, int count)
-        {
-            var waveBuffer = new WaveBuffer(buffer);
-            int samplesRequired = count / 4;
-            int samplesRead = Read(waveBuffer.FloatBuffer, offset / 4, samplesRequired);
-            return samplesRead * 4;
-        }
+		public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+		/// <summary>
+		/// Reads float samples from this wave stream as raw bytes.
+		/// </summary>
+		/// <param name="buffer">Audio buffer; its length is rounded down to whole float samples.</param>
+		/// <returns>Number of bytes read</returns>
+		public override int Read(Span<byte> buffer)
+		{
+			var samples = MemoryMarshal.Cast<byte, float>(buffer);
+			return Read(samples) * sizeof(float);
+		}
 
         /// <summary>
         /// Reads audio from this sample provider
@@ -141,11 +147,18 @@ namespace Common.AudioPlayer.FileReader
         /// <param name="offset">Offset into sample buffer</param>
         /// <param name="count">Number of samples required</param>
         /// <returns>Number of samples read</returns>
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(float[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        /// <summary>
+        /// Reads audio from this sample provider
+        /// </summary>
+        /// <param name="buffer">Sample buffer to fill</param>
+        /// <returns>Number of samples read</returns>
+        public int Read(Span<float> buffer)
         {
             lock (_lockObject)
             {
-                return _sampleChannel.Read(buffer, offset, count);
+                return _sampleChannel.Read(buffer);
             }
         }
 

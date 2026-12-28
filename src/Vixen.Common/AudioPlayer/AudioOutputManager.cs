@@ -20,7 +20,7 @@ namespace Common.AudioPlayer
         private string _lastDefaultDeviceChanged;
         private AudioPreferences _preferences;
         private readonly MMDeviceEnumerator _mmDeviceEnumerator;
-        private readonly MMNotificationClient _mmNotificationClient;
+        private readonly MMDeviceNotificationClient _mmNotificationClient;
 
         static AudioOutputManager()
         {
@@ -30,7 +30,7 @@ namespace Common.AudioPlayer
         protected AudioOutputManager()
         {
             _mmDeviceEnumerator = new MMDeviceEnumerator();
-            _mmNotificationClient = new MMNotificationClient(_mmDeviceEnumerator);
+            _mmNotificationClient = _mmDeviceEnumerator.CreateNotificationClient(useSynchronizationContext: false);
             Activate();
         }
 
@@ -50,6 +50,8 @@ namespace Common.AudioPlayer
 	        _mmNotificationClient.DeviceRemoved -= _mmNotificationClient_DeviceRemoved;
 	        _mmNotificationClient.DeviceStateChanged -= _mmNotificationClient_DeviceStateChanged;
 	        _mmNotificationClient.DeviceAdded -= _mmNotificationClient_DeviceAdded;
+	        _mmNotificationClient.Dispose();
+	        _mmDeviceEnumerator.Dispose();
             SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
         }
 
@@ -136,7 +138,12 @@ namespace Common.AudioPlayer
 	        return ext.Select(x => "." + x).ToArray();
         }
 
-        public IWavePlayer GetAudioOutput()
+        /// <summary>
+        /// Creates a new, uninitialized audio output for the configured device or the Windows default device.
+        /// </summary>
+        /// <param name="forceSharedMode">True to use shared mode even when the user chose exclusive mode.</param>
+        /// <returns>The audio output, or null when no active render device exists.</returns>
+        public IWavePlayer GetAudioOutput(bool forceSharedMode = false)
         {
             MMDevice defaultDevice;
             
@@ -168,14 +175,20 @@ namespace Common.AudioPlayer
                 if (device == null)
                 {
                     _preferences.SoundOutDeviceId = DefaultDevicePlaceholder;
-                    return GetAudioOutput();
+                    return GetAudioOutput(forceSharedMode);
                 }
             }
             _currentDeviceId = device.ID;
             if(device.State == DeviceState.Active)
             {
-                //return new NAudio.Wave.WasapiOut(true, _preferences.AudioClientShareMode, _preferences.Latency) { Device = device, StreamRoutingOptions = StreamRoutingOptions.OnDeviceDisconnect | StreamRoutingOptions.OnFormatChange };
-                return new WasapiOut(device, _preferences.AudioClientShareMode, true , _preferences.Latency);
+                var builder = new WasapiPlayerBuilder()
+                    .WithDevice(device)
+                    .WithLatency(_preferences.Latency)
+                    .WithEventSync();
+                builder = forceSharedMode || _preferences.AudioClientShareMode == AudioClientShareMode.Shared
+                    ? builder.WithSharedMode()
+                    : builder.WithExclusiveMode();
+                return builder.Build();
             }
 
             Logging.Error("Specified audio device is not active.");
@@ -222,8 +235,8 @@ namespace Common.AudioPlayer
 
 		/// <summary>
 		///     Gets a value which indicates whether Wasapi is supported on the current Platform. True means that the current
-		///     platform supports <see cref="WasapiOut" />; False means that the current platform does not support
-		///     <see cref="WasapiOut" />.
+		///     platform supports <see cref="WasapiPlayer" />; False means that the current platform does not support
+		///     <see cref="WasapiPlayer" />.
 		/// </summary>
 		public static bool IsWasapiSupportedOnCurrentPlatform
 		{
@@ -287,7 +300,7 @@ namespace Common.AudioPlayer
         private void _mmNotificationClient_DeviceStateChanged(object sender, DeviceStateChangedEventArgs e)
         {
             RefreshAudioOutputProxy();
-            if (_currentDeviceId == e.DeviceId && e.DeviceState != DeviceState.Active)
+            if (_currentDeviceId == e.DeviceId && e.NewState != DeviceState.Active)
             {
                 OnRefreshSoundOut();
             }

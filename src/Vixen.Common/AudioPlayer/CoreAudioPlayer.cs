@@ -143,16 +143,7 @@ namespace Common.AudioPlayer
 				}
 				else
 				{
-					try
-					{
-						_soundOut.Init(_waveSource);
-						_soundOut.Volume = Volume;
-					}
-					catch (Exception e)
-					{
-						Logging.Error(e, "An exception occured trying to initialize the audio player.");
-						return;
-					}
+					if (!TryInitializeOutput()) return;
 					_soundOut?.Play();
 				}
 				
@@ -354,6 +345,48 @@ namespace Common.AudioPlayer
 			{
 				soundOut.Dispose();
 			}
+		}
+
+		/// <summary>
+		/// Initializes the audio output. When exclusive mode fails to initialize, falls back to shared mode for this playback.
+		/// </summary>
+		/// <returns>True when the output is initialized and ready to play.</returns>
+		private bool TryInitializeOutput()
+		{
+			try
+			{
+				InitializeOutput();
+				return true;
+			}
+			catch (Exception e) when (!AudioOutputManager.AudioClientShared)
+			{
+				Logging.Warn(e, "Exclusive mode audio output could not be initialized. Falling back to shared mode for this playback.");
+				CleanupSoundOut();
+				_soundOut = AudioOutputManager.GetAudioOutput(forceSharedMode: true);
+				if (_soundOut == null) return false;
+				_soundOut.PlaybackStopped += PlaybackDeviceOnPlaybackStopped;
+				try
+				{
+					InitializeOutput();
+					return true;
+				}
+				catch (Exception sharedException)
+				{
+					Logging.Error(sharedException, "An exception occured trying to initialize the audio player.");
+					return false;
+				}
+			}
+			catch (Exception e)
+			{
+				Logging.Error(e, "An exception occured trying to initialize the audio player.");
+				return false;
+			}
+		}
+
+		private void InitializeOutput()
+		{
+			_soundOut!.Init(_waveSource!);
+			_soundOut.Volume = Volume;
 		}
 
 		private bool EnsureDeviceCreated()

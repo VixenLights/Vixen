@@ -82,6 +82,18 @@ namespace Common.AudioPlayer.Source
 			return _cache.Read(buffer, offset, count);
 		}
 
+		/// <summary>
+		///     Reads a sequence of bytes from the cache into the span and advances the position by the number of bytes read.
+		/// </summary>
+		/// <param name="buffer">The span to fill with bytes from the cache.</param>
+		/// <returns>The total number of bytes read into <paramref name="buffer"/>.</returns>
+		public override int Read(Span<byte> buffer)
+		{
+			CheckForDisposed();
+
+			return _cache.Read(buffer);
+		}
+
 		#region Overrides of WaveStream
 
 		/// <inheritdoc />
