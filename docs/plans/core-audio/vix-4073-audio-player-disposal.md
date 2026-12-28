@@ -15,7 +15,7 @@ After this change, the audio file is released as soon as it has been decoded int
 - [x] (2026-12-28) Analysis: read the issue, the audio player sources, the existing tests and the VIX-4069 plan; wrote this ExecPlan.
 - [x] (2026-12-28) Milestone 1: JIRA issue specification sync (corrected the VIX-4073 description to match the findings).
 - [x] (2026-12-28) Milestone 2: Unit tests written first (TDD); baseline audio filter had 25 passing tests, and after adding the 10 tests 27 passed and 8 failed as expected; no production change.
-- [ ] Milestone 3: CachedSoundSource overrides Dispose(bool).
+- [x] (2026-12-28) Milestone 3: CachedSoundSource overrides Dispose(bool). Removed the hiding `Dispose` methods, the `IDisposable` re-declaration and the finalizer. Release build succeeded; audio tests: 35 total, 30 passed, 5 failed as expected (3 `MarkDefaultDevice_*`, `CreateCache_ReleasesSourceFile`, `Dispose_ReleasesCachedSoundSource`). Rider inspection: no problems.
 - [ ] Milestone 4: SoundTouchSource becomes disposable; CoreAudioPlayer releases per-file resources.
 - [ ] Milestone 5: Guard UpdateDefaultAudioDevice; full build, tests and manual validation.
 - [ ] Milestone 6: JIRA final sync and validation comment.
