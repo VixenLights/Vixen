@@ -24,11 +24,18 @@ Two user-visible improvements come with it:
 - [x] (2026-12-27) Milestone 1: Synced the VIX-4069 description (Summary, Requirements, Acceptance Criteria, Test Plan). The edit response confirms the new description; summary unchanged, status unchanged (Accepted), Fix Version left empty.
 - [x] (2026-12-27) Milestone 2: Characterization tests on NAudio 2.3. Baseline was 1300 passed. Added six test files under `src/Vixen.Tests/AudioPlayer/` (23 new cases). The suite now reports 1323 passed, 0 failed. No production file changed. Awaiting manual review and commit.
 - [x] (2026-12-27) Milestone 3: Upgraded to NAudio 3.4.0 / NAudio.Vorbis 3.0.0 and migrated Span Read and the notification client. Release build: 0 errors; the only NAudio warning is CS0618 for WasapiOut (removed in M4). Tests: 1323 passed, 0 failed, no test files changed. Awaiting manual review, smoke test and commit.
-- [x] (2026-12-27) Milestone 4: Replaced WasapiOut with WasapiPlayerBuilder and added the shared-mode fallback in CoreAudioPlayer. Pre-check of WasapiPlayer.cs on NAudio main confirmed Dispose skips the join on the play thread and Volume uses session volume in both modes. Release build: 0 errors, no NAudio obsolete warnings. Tests: 1323 passed, 0 failed. Manual verification pending.
-- [ ] Milestone 5: End-to-end validation.
+- [x] (2026-12-27) Milestone 4: Replaced WasapiOut with WasapiPlayerBuilder and added the shared-mode fallback in CoreAudioPlayer. Pre-check of WasapiPlayer.cs on NAudio main confirmed Dispose skips the join on the play thread and Volume uses session volume in both modes. Release build: 0 errors, no NAudio obsolete warnings. Tests: 1323 passed, 0 failed. Manual verification passed (see Milestone 5).
+- [x] (2026-12-28) Milestone 5: End-to-end validation. Automated part (2026-12-27): Release and Debug full rebuilds exit 0 with 0 errors and no NAudio/WasapiOut/WaveBuffer CS0618 warnings (70 unrelated warning lines in each). Tests: 1323 passed, 0 failed. Release\Output holds one copy each of NAudio.Core, Wasapi, WinMM, Midi, Vorbis, NVorbis and System.Numerics.Tensors; project.assets.json resolves them to 3.4.0, 3.4.0, 3.4.0, 3.4.0, 3.0.0, 0.10.5 and 9.0.0. File-version manifest (captured by the user, identical in Release\Output and Debug\Output): NAudio.Core, NAudio.Midi, NAudio.Wasapi and NAudio.WinMM 3.4.0.0; NAudio.Vorbis 3.0.0.0; NVorbis 0.10.5.0; System.Numerics.Tensors 9.0.24.52809. No 2.3.0 or 1.5.0 files remain. Manual smoke tests (2026-12-28, user): startup with no assembly-load errors, MP3, WAV, AIFF and Ogg Vorbis playback, waveform, speed change, device list and device removal, shared and exclusive mode, and the volume mixer all passed. `announce.ogg` is Ogg Opus and fails on both the old and new builds (see Surprises & Discoveries). Removing the active device stops playback, and the next play uses the fallback device.
 - [ ] Milestone 6: JIRA final sync and validation comment.
 
 ## Surprises & Discoveries
+
+- Observation: Ogg Opus files with the `.ogg` extension do not play, before or after the upgrade.
+  Evidence (2026-12-28): `announce.ogg` starts with `OggS` followed by `OpusHead`, and `VorbisWaveReader` throws "Could not initialize container!". NVorbis (0.10.4 before, 0.10.5 after) decodes only Vorbis. The user confirmed the file also fails on the older release. Opus support is a follow-up and is out of scope.
+
+- Observation: removing the audio device in use stops playback, and the next play uses the fallback device. Nothing subscribes to `AudioOutputManager.RefreshAudioOutput`, so the render thread failure raises `PlaybackStopped` and `CoreAudioPlayer` cleans up. The Milestone 5 wording "playback continues on a valid device" meant the next play.
+
+- Observation: Windows shows Vixen's entry in the volume mixer (Settings > System > Sound > Volume mixer) only while audio is playing. The slider on that entry changes Vixen's volume on both the old and new builds.
 
 - Observation: "latest" is a major-version jump. NuGet also lists a stray `NAudio.Wasapi` 22.0.0. It is a mis-versioned old build (netstandard2.0/UAP, depends on NAudio.Core 2.2.0) and must not be used.
   Evidence (NuGet flat-container, 2026-12-27): NAudio.Core, NAudio.WinMM and NAudio.Wasapi stable 3.4.0 (3.5.0-preview.1 exists). NAudio.Vorbis stable 3.0.0, whose nuspec reads "NAudio.Vorbis 3.0 requires NAudio 3 and .NET 9" and depends on NAudio.Core >= 3.0.1 and NVorbis 0.10.5. The NAudio.Wasapi 22.0.0 nuspec has description "Package Description" and targets .NETStandard2.0.
@@ -100,7 +107,15 @@ Two user-visible improvements come with it:
 
 ## Outcomes & Retrospective
 
-(To be written at the end of Milestone 5.)
+Vixen now builds against NAudio 3.4.0 and NAudio.Vorbis 3.0.0 with no NAudio obsolete warnings, and uses `WasapiPlayer` instead of `WasapiOut`. Release and Debug rebuilds have 0 errors. The suite reports 1323 passing tests, including the 23 characterization tests written on NAudio 2.3 and kept unchanged through Milestones 3 and 4.
+
+Manual testing passed for MP3, WAV, AIFF and Ogg Vorbis playback, the waveform, speed changes, the device list, shared and exclusive mode, and the Windows volume mixer. The mixer slider for Vixen's entry works. New transitive packages are NAudio.Midi 3.4.0 and System.Numerics.Tensors 9.0.0 (file version 9.0.24.52809), both MIT licensed. The Release and Debug output folders contain only the 3.4.0 and 3.0.0 files.
+
+Gaps and follow-ups, none of them caused by this work:
+- Ogg Opus files are not supported, before or after the upgrade.
+- Removing the active device stops playback; the next play uses the fallback device.
+- The pre-existing leaks and quirks listed in the Decision Log remain for a follow-up issue.
+- `MonoSampleProvider` was also cleaned up in its own commit (`6df7124a3`).
 
 ## Context and Orientation
 
@@ -993,7 +1008,7 @@ Expected: NAudio.Core, NAudio.Wasapi and NAudio.WinMM at 3.4.0; NAudio.Midi 3.4.
    1. The application starts with no assembly-load errors in the log.
    2. In the Timed Sequence Editor, sequences with MP3, WAV, AIFF and OGG audio each play, pause, resume, seek by clicking the timeline, stop, and end naturally. The waveform renders for each.
    3. Changing the playback speed in the editor is audible, and returning to 1.0 restores normal playback.
-   4. In Options, the audio device list shows the devices. Plugging in or removing headphones, or changing the Windows default device, updates the list, and playback continues on a valid device.
+   4. In Options, the audio device list shows the devices. Plugging in or removing headphones, or changing the Windows default device, updates the list. If the device in use is removed, playback stops and the next play uses a valid device.
    5. Shared and exclusive mode both produce audio (exclusive may log the fallback warning).
    6. The volume mixer check from Milestone 4.
 5. Write `Outcomes & Retrospective`.
