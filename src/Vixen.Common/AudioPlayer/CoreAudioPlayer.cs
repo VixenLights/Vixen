@@ -39,8 +39,7 @@ namespace Common.AudioPlayer
 		{
 			try
 			{
-				//_waveSource?.Dispose();
-				_waveSource = null;
+				ReleaseFileResources();
 			}
 			catch (Exception e)
 			{
@@ -53,8 +52,6 @@ namespace Common.AudioPlayer
 			var status = false;
 			try
 			{
-				//_speedControl?.Dispose();
-				//_waveSource?.Dispose();
 				_waveSource = GetCodec(Filename);
 					status = true;
 			}
@@ -67,14 +64,51 @@ namespace Common.AudioPlayer
 			return status;
 		}
 
+		/// <summary>
+		/// Decodes the file into an in-memory cache. The file reader is released once its audio has been copied,
+		/// so the file is not locked while the player is open.
+		/// </summary>
+		/// <param name="fileName">The audio file to decode.</param>
+		/// <returns>The cache holding the decoded audio.</returns>
+		private static CachedSoundSource CreateCache(string fileName)
+		{
+			using var reader = new AudioFileReader(fileName);
+			return new CachedSoundSource(reader);
+		}
+
+		/// <summary>
+		/// Releases the decoded audio and the SoundTouch processor, and clears the per-file fields.
+		/// </summary>
+		private void ReleaseFileResources()
+		{
+			// Clear the wave source first so BytesPerSample cannot divide by zero while the others are cleared.
+			_waveSource = null;
+			_speedControl?.Dispose();
+			_speedControl = null;
+			_cachedSoundSource?.Dispose();
+			_cachedSoundSource = null;
+		}
+
 		private IWaveProvider GetCodec(string filename)
 		{
 			try
 			{
-				AudioFileReader reader = new AudioFileReader(filename);
-				_cachedSoundSource = new CachedSoundSource(reader);
-				_speedControl = new SoundTouchSource(_cachedSoundSource.ToSampleProvider(), 20);
-				return _speedControl.ToWaveSourceProvider(_cachedSoundSource.WaveFormat.BitsPerSample);
+				ReleaseFileResources();
+				var cache = CreateCache(filename);
+				SoundTouchSource speedControl;
+				try
+				{
+					speedControl = new SoundTouchSource(cache.ToSampleProvider(), 20);
+				}
+				catch
+				{
+					cache.Dispose();
+					throw;
+				}
+
+				_cachedSoundSource = cache;
+				_speedControl = speedControl;
+				return speedControl.ToWaveSourceProvider(cache.WaveFormat.BitsPerSample);
 			}
 			catch (Exception e)
 			{
@@ -303,15 +337,9 @@ namespace Common.AudioPlayer
 
 		private void CleanupPlayback()
 		{
-			CleanUpWaveSource();
+			// Dispose the output first: it waits for its playback thread, which reads the resources released below.
 			CleanupSoundOut();
-		}
-
-		private void CleanUpWaveSource()
-		{
-			//_speedControl?.Dispose();
-			
-			_waveSource = null;
+			ReleaseFileResources();
 		}
 
 		private readonly Lock _soundOutLock = new();

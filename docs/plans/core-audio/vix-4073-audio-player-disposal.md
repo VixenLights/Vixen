@@ -16,7 +16,7 @@ After this change, the audio file is released as soon as it has been decoded int
 - [x] (2026-12-28) Milestone 1: JIRA issue specification sync (corrected the VIX-4073 description to match the findings).
 - [x] (2026-12-28) Milestone 2: Unit tests written first (TDD); baseline audio filter had 25 passing tests, and after adding the 10 tests 27 passed and 8 failed as expected; no production change.
 - [x] (2026-12-28) Milestone 3: CachedSoundSource overrides Dispose(bool). Removed the hiding `Dispose` methods, the `IDisposable` re-declaration and the finalizer. Release build succeeded; audio tests: 35 total, 30 passed, 5 failed as expected (3 `MarkDefaultDevice_*`, `CreateCache_ReleasesSourceFile`, `Dispose_ReleasesCachedSoundSource`). Rider inspection: no problems.
-- [ ] Milestone 4: SoundTouchSource becomes disposable; CoreAudioPlayer releases per-file resources.
+- [x] (2026-12-28) Milestone 4: SoundTouchSource is IDisposable with use-after-dispose guards; CoreAudioPlayer has CreateCache and ReleaseFileResources, a rewritten GetCodec/CloseFile/CleanupPlayback (output disposed first), and CleanUpWaveSource is deleted. Release build succeeded; audio tests: 35 total, 32 passed, 3 failed as expected (the `MarkDefaultDevice_*` tests, which need Milestone 5). Gortex edit was unavailable (worktree view still building), so native Edit was used.
 - [ ] Milestone 5: Guard UpdateDefaultAudioDevice; full build, tests and manual validation.
 - [ ] Milestone 6: JIRA final sync and validation comment.
 
