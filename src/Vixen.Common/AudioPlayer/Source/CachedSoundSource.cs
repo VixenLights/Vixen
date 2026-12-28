@@ -2,7 +2,7 @@
 
 namespace Common.AudioPlayer.Source
 {
-	public sealed class CachedSoundSource : WaveStream, IDisposable
+	public sealed class CachedSoundSource : WaveStream
 	{
 		private readonly Stream _cache;
 
@@ -125,19 +125,10 @@ namespace Common.AudioPlayer.Source
 		private bool _disposed;
 
 		/// <summary>
-		/// Disposes the cache.
+		/// Releases the in-memory cache. Every disposal path (Dispose, Close, using, IDisposable) arrives here.
 		/// </summary>
-		public new void Dispose()
-		{
-			Dispose(true);
-			GC.SuppressFinalize(this);
-		}
-
-		/// <summary>
-		/// Disposes the internal used cache. 
-		/// </summary>
-		/// <param name="disposing"></param>
-		private new void Dispose(bool disposing)
+		/// <param name="disposing">True when called from Dispose or Close; false when called from a finalizer.</param>
+		protected override void Dispose(bool disposing)
 		{
 			if (!_disposed)
 			{
@@ -145,16 +136,11 @@ namespace Common.AudioPlayer.Source
 				{
 					_cache.Dispose();
 				}
-			}
-			_disposed = true;
-		}
 
-		/// <summary>
-		/// Finalizes an instance of the <see cref="CachedSoundSource"/> class.
-		/// </summary>
-		~CachedSoundSource()
-		{
-			Dispose(false);
+				_disposed = true;
+			}
+
+			base.Dispose(disposing);
 		}
 
 		private void CheckForDisposed()

@@ -5,7 +5,7 @@ using NAudio.Wave;
 
 namespace Common.AudioPlayer.SampleProvider
 {
-    internal sealed class SoundTouchSource : ISampleProvider
+    internal sealed class SoundTouchSource : ISampleProvider, IDisposable
     {
 	    private readonly float[] _sourceReadBuffer;
         private readonly float[] _soundTouchReadBuffer;
@@ -14,6 +14,7 @@ namespace Common.AudioPlayer.SampleProvider
         private float _rate = 1f;
 
         private bool _seekRequested;
+        private bool _disposed;
 
         private ISampleProvider _sampleSource;
         private SoundTouch.SoundTouch _soundTouch;
@@ -47,6 +48,7 @@ namespace Common.AudioPlayer.SampleProvider
                 pitch = 0.0f;
             }
 
+            ObjectDisposedException.ThrowIf(_disposed, this);
             _soundTouch.SetPitchSemiTones(pitch);
         }
 
@@ -56,6 +58,7 @@ namespace Common.AudioPlayer.SampleProvider
 
             set
             {
+                ObjectDisposedException.ThrowIf(_disposed, this);
                 _tempo = value == 0.0f ? 1f : value;
                 _soundTouch.SetTempo(_tempo);
             }
@@ -67,6 +70,7 @@ namespace Common.AudioPlayer.SampleProvider
 
             set
             {
+                ObjectDisposedException.ThrowIf(_disposed, this);
                 _rate = value == 0.0f ? 1f : value;
                 _soundTouch.SetRate(_rate);
             }
@@ -89,6 +93,8 @@ namespace Common.AudioPlayer.SampleProvider
 
             lock (_lockObject)
             {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+
                 if (_seekRequested)
                 {
                     _soundTouch.Clear();
@@ -136,6 +142,23 @@ namespace Common.AudioPlayer.SampleProvider
         public int PassThroughRead(Span<float> buffer)
         {
             return _sampleSource.Read(buffer);
+        }
+
+        /// <summary>
+        /// Releases the native SoundTouch instance. Later use of the tempo, rate, pitch or processed reads throws <see cref="ObjectDisposedException"/>.
+        /// </summary>
+        public void Dispose()
+        {
+            lock (_lockObject)
+            {
+                if (_disposed)
+                {
+                    return;
+                }
+
+                _soundTouch.Dispose();
+                _disposed = true;
+            }
         }
 
     }

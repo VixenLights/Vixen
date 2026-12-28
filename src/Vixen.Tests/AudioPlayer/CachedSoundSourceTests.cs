@@ -63,4 +63,63 @@ public sealed class CachedSoundSourceTests : IDisposable
 
 		Assert.Throws<ObjectDisposedException>(() => cached.Read(new byte[4], 0, 4));
 	}
+
+	/// <summary>
+	/// Verifies disposing through a Stream reference releases the cache.
+	/// </summary>
+	[Fact]
+	public void Dispose_ThroughStreamReference_ReleasesCache()
+	{
+		using var source = new WaveFileReader(WriteStereoWav());
+		var cached = new CachedSoundSource(source);
+		Stream stream = cached;
+
+		stream.Dispose();
+
+		Assert.Throws<ObjectDisposedException>(() => cached.Read(new byte[4], 0, 4));
+	}
+
+	/// <summary>
+	/// Verifies disposing through a WaveStream reference releases the cache.
+	/// </summary>
+	[Fact]
+	public void Dispose_ThroughWaveStreamReference_ReleasesCache()
+	{
+		using var source = new WaveFileReader(WriteStereoWav());
+		var cached = new CachedSoundSource(source);
+		WaveStream waveStream = cached;
+
+		waveStream.Dispose();
+
+		Assert.Throws<ObjectDisposedException>(() => cached.Read(new byte[4], 0, 4));
+	}
+
+	/// <summary>
+	/// Verifies Close releases the cache.
+	/// </summary>
+	[Fact]
+	public void Close_ReleasesCache()
+	{
+		using var source = new WaveFileReader(WriteStereoWav());
+		var cached = new CachedSoundSource(source);
+
+		cached.Close();
+
+		Assert.Throws<ObjectDisposedException>(() => cached.Read(new byte[4], 0, 4));
+	}
+
+	/// <summary>
+	/// Verifies disposing through IDisposable releases the cache.
+	/// </summary>
+	[Fact]
+	public void Dispose_ThroughIDisposable_ReleasesCache()
+	{
+		using var source = new WaveFileReader(WriteStereoWav());
+		var cached = new CachedSoundSource(source);
+		IDisposable disposable = cached;
+
+		disposable.Dispose();
+
+		Assert.Throws<ObjectDisposedException>(() => cached.Read(new byte[4], 0, 4));
+	}
 }
