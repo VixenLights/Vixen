@@ -259,11 +259,29 @@ namespace Common.AudioPlayer
         private void UpdateDefaultAudioDevice()
         {
             MMDevice defaultAudioEndpoint;
-            defaultAudioEndpoint = _mmDeviceEnumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
-            
-            AudioOutputList.ToList().ForEach(x => x.IsDefault = false);
-	        var targetDevice = AudioOutputList.FirstOrDefault(x => x.Id == defaultAudioEndpoint.ID);
-	        if (targetDevice != null) targetDevice.IsDefault = true;
+            try
+            {
+                defaultAudioEndpoint = _mmDeviceEnumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+            }
+            catch (Exception)
+            {
+                defaultAudioEndpoint = null;
+            }
+
+            MarkDefaultDevice(AudioOutputList, defaultAudioEndpoint?.ID);
+        }
+
+        /// <summary>
+        /// Flags the device whose id matches <paramref name="defaultDeviceId"/> as the default and clears the flag on every other device.
+        /// </summary>
+        /// <param name="devices">The output devices to update.</param>
+        /// <param name="defaultDeviceId">The id of the default device, or null when there is no default device.</param>
+        private static void MarkDefaultDevice(IEnumerable<AudioDevice> devices, string defaultDeviceId)
+        {
+            foreach (var device in devices)
+            {
+                device.IsDefault = defaultDeviceId != null && device.Id == defaultDeviceId;
+            }
         }
 
         

@@ -17,7 +17,8 @@ After this change, the audio file is released as soon as it has been decoded int
 - [x] (2026-12-28) Milestone 2: Unit tests written first (TDD); baseline audio filter had 25 passing tests, and after adding the 10 tests 27 passed and 8 failed as expected; no production change.
 - [x] (2026-12-28) Milestone 3: CachedSoundSource overrides Dispose(bool). Removed the hiding `Dispose` methods, the `IDisposable` re-declaration and the finalizer. Release build succeeded; audio tests: 35 total, 30 passed, 5 failed as expected (3 `MarkDefaultDevice_*`, `CreateCache_ReleasesSourceFile`, `Dispose_ReleasesCachedSoundSource`). Rider inspection: no problems.
 - [x] (2026-12-28) Milestone 4: SoundTouchSource is IDisposable with use-after-dispose guards; CoreAudioPlayer has CreateCache and ReleaseFileResources, a rewritten GetCodec/CloseFile/CleanupPlayback (output disposed first), and CleanUpWaveSource is deleted. Release build succeeded; audio tests: 35 total, 32 passed, 3 failed as expected (the `MarkDefaultDevice_*` tests, which need Milestone 5). Gortex edit was unavailable (worktree view still building), so native Edit was used.
-- [ ] Milestone 5: Guard UpdateDefaultAudioDevice; full build, tests and manual validation.
+- [x] (2026-12-28) Milestone 5 code: added `AudioOutputManager.MarkDefaultDevice` and guarded `UpdateDefaultAudioDevice` with try/catch. Incremental Release build of `Vixen_Tests` succeeded; full suite: 1333 total, 1333 passed, 0 failed (baseline 1323 + 10 new). Rider inspection: no problems. Not run: full `-t:Rebuild` of the solution.
+- [ ] Milestone 5 manual checks (a-d in the plan) — to be done by the user in a Release build of Vixen.
 - [ ] Milestone 6: JIRA final sync and validation comment.
 
 ## Surprises & Discoveries
@@ -61,7 +62,7 @@ After this change, the audio file is released as soon as it has been decoded int
 
 ## Outcomes & Retrospective
 
-Not started.
+Milestones 1-5 code are complete. The 10 new tests failed or were missing before the fix (8 failed) and all pass now; the full suite is 1333 passed, 0 failed. The audio file is released once decoded, the cache and SoundTouch instance are released on dispose (after the audio output), `CachedSoundSource` releases its cache on every disposal path, and `UpdateDefaultAudioDevice` no longer throws when no render device exists. Gortex `edit` was unavailable while the worktree view was building, so Milestones 4 and 5 used native edits. Remaining: the manual checks in Milestone 5 and Milestone 6 (JIRA sync).
 
 ## Context and Orientation
 
