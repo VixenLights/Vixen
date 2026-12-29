@@ -27,7 +27,7 @@ A user sees the Video effect behave as before: metadata (duration and resolution
 - [x] (2026-12-29) Milestone 5: `License.txt` FFmpeg notice (21 added lines, none changed; re-run prints "already present - skip").
 - [x] (2026-12-29) Milestone 6: CI gate in `compile_test.yml` and `release_build.yml` (verify steps before and after the build in each; first CI run pending).
 - [x] (2026-12-29) Milestone 7: End-to-end validation. Gate negative tests exit 0/1/1/1 as expected; MSI payload passes the script; About dialog and Video effect checked by hand (all codecs in the plan covered); 1333 tests pass, 0 failed.
-- [ ] Milestone 8: JIRA final sync and validation comment.
+- [x] (2026-12-29) Milestone 8: JIRA final sync and validation comment. The VIX-4074 description already matched what was delivered, so it was not re-synced. Validation comment 40708 posted; status (In Progress) and Fix Version (empty) unchanged.
 
 ## Surprises & Discoveries
 
@@ -117,7 +117,7 @@ A user sees the Video effect behave as before: metadata (duration and resolution
 
 ## Outcomes & Retrospective
 
-Milestone 7 complete (2026-12-29): the pinned-hash gate catches a changed byte, a missing file and an unlisted file; the installer carries the exact bytes; the Video effect and About dialog behave as in the development build. Milestone 8 (JIRA sync) remains.
+Milestone 7 complete (2026-12-29): the pinned-hash gate catches a changed byte, a missing file and an unlisted file; the installer carries the exact bytes; the Video effect and About dialog behave as in the development build. Milestone 8 complete: the validation comment is on VIX-4074. Left for the pull request: the first CI run of the two verify steps (nothing is pushed).
 
 ## Context and Orientation
 
