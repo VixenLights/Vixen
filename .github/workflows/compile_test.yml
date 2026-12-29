@@ -59,8 +59,16 @@ jobs:
           
       - uses: microsoft/setup-msbuild@v3
       
+      - name: Verify bundled FFmpeg
+        shell: pwsh
+        run: ./Build/Verify-FFmpeg.ps1
+
       - name: Build Release
         run: msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Release -p:Platform=x64
+
+      - name: Verify FFmpeg in build output
+        shell: pwsh
+        run: ./Build/Verify-FFmpeg.ps1 -Root Release/Output
   
       - run: dir
         shell: cmd

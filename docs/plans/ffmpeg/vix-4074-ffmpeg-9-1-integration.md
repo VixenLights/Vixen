@@ -25,7 +25,7 @@ A user sees the Video effect behave as before: metadata (duration and resolution
 - [x] (2026-12-29) Milestone 3: Adopt the 9.1 `ffmpeg.exe` and the bundled licence texts. The script passes on the repository copy and on the build output.
 - [x] (2026-12-29) Milestone 4: Convert `License.txt` to UTF-8 with LF line endings, and make the About dialog show it correctly (decoded text identical, `-ceq` True; About dialog checked by hand against the old-encoding dev build). Two commits: the About fix, then the encoding-only conversion.
 - [x] (2026-12-29) Milestone 5: `License.txt` FFmpeg notice (20 added lines, none changed; re-run prints "already present - skip").
-- [ ] Milestone 6: CI gate in `compile_test.yml` and `release_build.yml`.
+- [x] (2026-12-29) Milestone 6: CI gate in `compile_test.yml` and `release_build.yml` (verify steps before and after the build in each; first CI run pending).
 - [ ] Milestone 7: End-to-end validation: build, script negative tests, installer payload, About dialog, Video effect manual tests.
 - [ ] Milestone 8: JIRA final sync and validation comment.
 
