@@ -117,6 +117,48 @@ public sealed class VideoCacheCleanupTests : IDisposable
 		Assert.True(File.Exists(sentinelFile));
 	}
 
+	[Fact]
+	public void GetCachedFrames_WhenDirectoryDoesNotExist_ReturnsEmpty()
+	{
+		// Act
+		var frames = VideoCacheCleanup.GetCachedFrames(Path.Combine(_cacheRoot, "missing"), "bmp");
+
+		// Assert
+		Assert.Empty(frames);
+	}
+
+	[Fact]
+	public void GetCachedFrames_WhenDirectoryIsEmpty_ReturnsEmpty()
+	{
+		// Arrange
+		var cacheDirectory = Directory.CreateDirectory(Path.Combine(_cacheRoot, "0123456789ABCDEF0123456789ABCDEF")).FullName;
+
+		// Act
+		var frames = VideoCacheCleanup.GetCachedFrames(cacheDirectory, "bmp");
+
+		// Assert
+		Assert.Empty(frames);
+	}
+
+	[Fact]
+	public void GetCachedFrames_ReturnsOnlyExactExtensionInNameOrder()
+	{
+		// Arrange
+		var cacheDirectory = Directory.CreateDirectory(Path.Combine(_cacheRoot, "0123456789ABCDEF0123456789ABCDEF")).FullName;
+		File.WriteAllText(Path.Combine(cacheDirectory, "00002.bmp"), string.Empty);
+		File.WriteAllText(Path.Combine(cacheDirectory, "00001.bmp"), string.Empty);
+		File.WriteAllText(Path.Combine(cacheDirectory, "00003.png"), string.Empty);
+		File.WriteAllText(Path.Combine(cacheDirectory, "00004.bmpx"), string.Empty);
+
+		// Act
+		var frames = VideoCacheCleanup.GetCachedFrames(cacheDirectory, "bmp");
+
+		// Assert
+		Assert.Equal(
+			new[] { Path.Combine(cacheDirectory, "00001.bmp"), Path.Combine(cacheDirectory, "00002.bmp") },
+			frames);
+	}
+
 	public void Dispose()
 	{
 		if (Directory.Exists(_cacheRoot))

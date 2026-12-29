@@ -15,7 +15,7 @@ After this change a new profile uses `bmp` automatically, existing profiles that
 - [x] (2026-12-29 10:00 -06:00) Read VIX-4072, the Video effect cache path, the system configuration load/save path, the Options dialog, `.agents/PLANS.md`, and the related VIX-3981 Video plan.
 - [x] (2026-12-29 10:00 -06:00) Confirmed the root cause and the FFmpeg failure mode with the shipped `Release\Output\ffmpeg.exe` (see Surprises & Discoveries). No production or test source has been changed by this planning work.
 - [x] (2026-12-29 10:06 -06:00) Milestone 1: Made the minimal VIX-4072 description update (corrected step 3, added two acceptance criteria, added a short test plan). Status unchanged, no comment added, no repository files changed.
-- [ ] Milestone 2: Add the failing (test-first) unit tests for cache-type normalization, the `SystemConfig` default, the XML read/write repair, and the cached-frame helper.
+- [x] (2026-12-29) Milestone 2: Added the failing (test-first) unit tests for cache-type normalization, the `SystemConfig` default, the XML read/write repair, and the cached-frame helper. The test build fails only with the expected missing-member errors (see Surprises & Discoveries).
 - [ ] Milestone 3: Add `VideoEffectCacheFileTypes`, default and normalize the setting in `SystemConfig`, repair blank values on read, and document `VixenSystem.VideoEffect_CacheFileType`.
 - [ ] Milestone 4: Make the Options dialog combo box a fixed list that always shows the saved value.
 - [ ] Milestone 5: Make the Video effect retry an empty cache folder once and report an error instead of rendering transparent output when no frames exist.
@@ -45,6 +45,8 @@ After this change a new profile uses `bmp` automatically, existing profiles that
 
 - Observation: A failed conversion poisons its cache folder for that settings combination. The folder is created before FFmpeg runs and is skipped on later renders because it already exists, so even a transient FFmpeg failure would keep producing transparent output until the cache is cleared.
   Evidence: `ProcessMovie()` only calls `Ffmpeg.MakeScaledThumbNails` inside `if (!Directory.Exists(_tempFilePath))`, immediately after `Directory.CreateDirectory(_tempFilePath)`.
+
+- Observation (Milestone 2, 2026-12-29): The test-first build (`msbuild Vixen.sln -m -restore -t:Vixen_Tests -p:Configuration=Release -p:Platform=x64 -p:PlatformTarget=x64 -v:m`) fails with exactly the expected errors and nothing else: `CS0103` for `VideoEffectCacheFileTypes` at `VideoEffectCacheFileTypesTests.cs` lines 20, 35, 45, 46, and `CS0117` for `VideoCacheCleanup.GetCachedFrames` at `VideoCacheCleanupTests.cs` lines 124, 137, 154. The `SystemConfig` and XML policy tests compile because `VideoEffect_CacheFileType` already exists. Rider also reports the same unresolved symbols and some allocation hints; these are expected until Milestones 3 and 5.
 
 - Observation (out of scope, recorded for a follow-up ticket): `ClearEffectCacheOnExit` has the same constructor-versus-reader mismatch. A new profile gets `false` from the constructor, but a profile file missing the element reads as `true`.
   Evidence: `SystemConfig()` does not set `ClearEffectCacheOnExit`; `ReadClearEffectCacheOnExit()` uses `identityElement == null ? true : ...`. This plan does not change it because VIX-4072 does not ask for it and changing it alters cache-clearing behavior for new users.
@@ -198,7 +200,7 @@ Validation and Acceptance: Read the issue back with `getJiraIssue` and compare i
 
 STOP HERE for manual review and commit execution before proceeding. (No repository files change in this milestone, so no `git status` review or commit message is needed.)
 
-### [ ] Milestone 2: Unit tests (test-first)
+### [x] Milestone 2: Unit tests (test-first)
 
 Target Model Tier: Low-Reasoning / Fast
 
