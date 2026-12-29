@@ -670,8 +670,15 @@ namespace VixenModules.Effect.Video
 					// If multiple Video Effects are selected and being changed at once, we want to ensure only one of them builds the cache folder while the others wait
 					SemaphoreSlim semaphore = _VideoCacheKeyedSemaphore.GetOrAdd(_tempFilePath, _ => new SemaphoreSlim(1, 1));
 					semaphore.Wait();
+					string[] cachedFrames;
 					try
 					{
+						// A folder left with no frames of this type by an earlier failed conversion is removed so it is converted again
+						if (Directory.Exists(_tempFilePath) && VideoCacheCleanup.GetCachedFrames(_tempFilePath, cacheFileExt).Length == 0)
+						{
+							VideoCacheCleanup.DeleteResolvedCacheDirectory(TempPath, _settingsHash);
+						}
+
 						// If the hash folder doesn't exist, build it
 						if (!Directory.Exists(_tempFilePath))
 						{
@@ -682,6 +689,13 @@ namespace VixenModules.Effect.Video
 								MaintainAspect, RotateVideo,
 								cropVideo, 1000.0 / FrameTime, cacheFileExt);
 						}
+
+						cachedFrames = VideoCacheCleanup.GetCachedFrames(_tempFilePath, cacheFileExt);
+						if (cachedFrames.Length == 0)
+						{
+							// Remove the empty folder so the next render converts again
+							VideoCacheCleanup.DeleteResolvedCacheDirectory(TempPath, _settingsHash);
+						}
 					}
 					finally
 					{
@@ -691,6 +705,19 @@ namespace VixenModules.Effect.Video
 							_VideoCacheKeyedSemaphore.TryRemove(_tempFilePath, out _);
 						}
 					}
+					if (cachedFrames.Length == 0)
+					{
+						_moviePicturesFileList = [];
+						_videoFileDetected = false;
+						Logging.Error($"FFmpeg produced no '{cacheFileExt}' frames for {_videoPathAndFilename} in {_tempFilePath}.");
+						VixenSystem.UIContext.Post(_ =>
+						{
+							new MessageBoxForm($"The Video effect could not create any '{cacheFileExt}' frames for {_videoPathAndFilename}, so it will not render.\n\nCheck that ffmpeg.exe is present in the Vixen program folder and that the Video Effect Cache file type in the Options dialog is set to bmp or png, then render the effect again.",
+								"Video Conversion Produced No Frames", MessageBoxButtons.OK, SystemIcons.Error).ShowDialog();
+						}, null);
+						return;
+					}
+
 					int filesFound = 0;
 					foreach (string f in Directory.EnumerateFiles(TempPath, $"{InstanceId}.*", SearchOption.TopDirectoryOnly))
 					{
@@ -711,7 +738,7 @@ namespace VixenModules.Effect.Video
 						File.Create(Path.Combine(TempPath, $"{InstanceId}.{_settingsHash}")).Close();
 					}
 					
-					_moviePicturesFileList = [.. Directory.GetFiles(_tempFilePath, $"*.{cacheFileExt}", SearchOption.TopDirectoryOnly).OrderBy(f => f)];
+					_moviePicturesFileList = [.. cachedFrames];
 					CacheSize = $"{_moviePicturesFileList.Select(file => new FileInfo(file).Length).Sum() / 1048576.0,0:0.00} MB";
 					_videoFileDetected = true;
 				}

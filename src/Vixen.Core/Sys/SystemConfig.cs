@@ -158,7 +158,13 @@ namespace Vixen.Sys
 
 		public bool ClearEffectCacheOnExit { get; set; }
 
-		public string VideoEffect_CacheFileType { get; set; }
+		private string _videoEffectCacheFileType = VideoEffectCacheFileTypes.Default;
+
+		public string VideoEffect_CacheFileType
+		{
+			get { return _videoEffectCacheFileType; }
+			set { _videoEffectCacheFileType = VideoEffectCacheFileTypes.Normalize(value); }
+		}
 
 		public void Save()
 		{

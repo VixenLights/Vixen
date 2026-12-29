@@ -382,6 +382,14 @@ namespace Vixen.Sys
 			set { SystemConfig.ClearEffectCacheOnExit = value; }
 		}
 
+		/// <summary>
+		/// Gets or sets the image format the Video effect uses for its cached frames.
+		/// </summary>
+		/// <remarks>
+		/// The value is always one of <see cref="VideoEffectCacheFileTypes.Supported"/>. Assigning a blank or
+		/// unsupported value stores <see cref="VideoEffectCacheFileTypes.Default"/>. The value is written to
+		/// the profile on the next system configuration save.
+		/// </remarks>
 		public static string VideoEffect_CacheFileType
 		{
 			get { return SystemConfig.VideoEffect_CacheFileType; }

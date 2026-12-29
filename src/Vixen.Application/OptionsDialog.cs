@@ -17,7 +17,12 @@ namespace VixenApplication
 			ctlUpdateInteral.Value = Vixen.Sys.VixenSystem.DefaultUpdateInterval;
 			wasapiLatency.Value = AudioOutputManager.Instance().Latency;
 			chkBoxClearEffectCacheOnExit.Checked = Vixen.Sys.VixenSystem.ClearEffectCacheOnExit;
-			cmbBoxVideoEffectCacheFileType.Text = Vixen.Sys.VixenSystem.VideoEffect_CacheFileType;
+			cmbBoxVideoEffectCacheFileType.Items.Clear();
+			foreach (var cacheFileType in Vixen.Sys.VideoEffectCacheFileTypes.Supported)
+			{
+				cmbBoxVideoEffectCacheFileType.Items.Add(cacheFileType);
+			}
+			cmbBoxVideoEffectCacheFileType.SelectedItem = Vixen.Sys.VideoEffectCacheFileTypes.Normalize(Vixen.Sys.VixenSystem.VideoEffect_CacheFileType);
 
 			ToolTip toolTipVideoEffectCache = new ToolTip();
 			toolTipVideoEffectCache.AutoPopDelay = 5000;
@@ -34,7 +39,7 @@ namespace VixenApplication
 			Vixen.Sys.VixenSystem.DefaultUpdateInterval = (int)ctlUpdateInteral.Value;
 			AudioOutputManager.Instance().Latency = (int)wasapiLatency.Value;
 			Vixen.Sys.VixenSystem.ClearEffectCacheOnExit = chkBoxClearEffectCacheOnExit.Checked;
-			Vixen.Sys.VixenSystem.VideoEffect_CacheFileType = cmbBoxVideoEffectCacheFileType.Text;
+			Vixen.Sys.VixenSystem.VideoEffect_CacheFileType = Vixen.Sys.VideoEffectCacheFileTypes.Normalize(cmbBoxVideoEffectCacheFileType.SelectedItem as string);
 		}
 	}
 }

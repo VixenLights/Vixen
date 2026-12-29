@@ -72,4 +72,28 @@ internal static class VideoCacheCleanup
 			Directory.Delete(cacheDirectory, true);
 		}
 	}
+
+	/// <summary>
+	/// Lists the cached frame files of one image type in a cache folder, in name order.
+	/// </summary>
+	/// <remarks>
+	/// The extension is compared exactly because the Windows search pattern "*.bmp" also matches longer
+	/// extensions such as ".bmpx".
+	/// </remarks>
+	internal static string[] GetCachedFrames(string cacheDirectory, string cacheFileExtension)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(cacheDirectory);
+		ArgumentException.ThrowIfNullOrWhiteSpace(cacheFileExtension);
+
+		if (!Directory.Exists(cacheDirectory))
+		{
+			return [];
+		}
+
+		var extension = "." + cacheFileExtension;
+		return Directory.EnumerateFiles(cacheDirectory, "*" + extension, SearchOption.TopDirectoryOnly)
+			.Where(file => string.Equals(Path.GetExtension(file), extension, StringComparison.OrdinalIgnoreCase))
+			.OrderBy(file => file, StringComparer.OrdinalIgnoreCase)
+			.ToArray();
+	}
 }
