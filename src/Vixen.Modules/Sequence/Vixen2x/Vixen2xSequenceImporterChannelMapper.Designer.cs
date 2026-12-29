@@ -46,7 +46,6 @@
             new System.Windows.Forms.ListViewItem.ListViewSubItem(null, "sub2")}, -1);
 			System.Windows.Forms.ListViewItem listViewItem3 = new System.Windows.Forms.ListViewItem("jjjjjjjjjjjjjj");
 			System.Windows.Forms.ListViewItem listViewItem4 = new System.Windows.Forms.ListViewItem("hhhhhhhhhhhhhh");
-			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Vixen2xSequenceImporterChannelMapper));
 			this.listViewMapping = new System.Windows.Forms.ListView();
 			this.v2Channel = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
 			this.v2ChannelOutput = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -181,7 +180,6 @@
 			this.multiSelectTreeview1.DragSourceNodeForeColor = System.Drawing.SystemColors.ControlText;
 			this.multiSelectTreeview1.Location = new System.Drawing.Point(754, 14);
 			this.multiSelectTreeview1.Name = "multiSelectTreeview1";
-			this.multiSelectTreeview1.SelectedNodes = ((System.Collections.Generic.List<System.Windows.Forms.TreeNode>)(resources.GetObject("multiSelectTreeview1.SelectedNodes")));
 			this.multiSelectTreeview1.Size = new System.Drawing.Size(348, 562);
 			this.multiSelectTreeview1.TabIndex = 5;
 			this.multiSelectTreeview1.UsingCustomDragCursor = false;

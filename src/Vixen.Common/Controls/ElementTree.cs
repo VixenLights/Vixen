@@ -134,7 +134,6 @@ namespace Common.Controls
 			// clear the treeview, and repopulate it
 			treeview.BeginUpdate();
 			treeview.SelectedNode = null;
-			treeview.SelectedNodes.Clear();
 			treeview.Nodes.Clear();
 
 			foreach (ElementNode element in VixenSystem.Nodes.GetRootNodes())
@@ -480,7 +479,11 @@ namespace Common.Controls
 			}
 		}
 
-		public List<TreeNode> SelectedTreeNodes
+		/// <summary>
+		/// Gets the selected tree nodes.
+		/// </summary>
+		/// <value>A live, read-only view of the selected tree nodes.</value>
+		public IReadOnlyList<TreeNode> SelectedTreeNodes
 		{
 			get { return treeview.SelectedNodes; }
 		}

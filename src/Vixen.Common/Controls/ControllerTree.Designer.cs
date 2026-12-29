@@ -180,7 +180,6 @@ namespace Common.Controls
 			this.treeview.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
 			this.treeview.Name = "treeview";
 			this.treeview.SelectedImageIndex = 0;
-			this.treeview.SelectedNodes = ((System.Collections.Generic.List<System.Windows.Forms.TreeNode>)(resources.GetObject("treeview.SelectedNodes")));
 			this.treeview.Size = new System.Drawing.Size(298, 613);
 			this.treeview.TabIndex = 13;
 			this.treeview.UsingCustomDragCursor = true;

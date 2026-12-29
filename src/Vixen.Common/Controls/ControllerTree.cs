@@ -680,7 +680,11 @@ namespace Common.Controls
 
 		#region Events
 
-		public List<TreeNode> SelectedTreeNodes
+		/// <summary>
+		/// Gets the selected tree nodes.
+		/// </summary>
+		/// <value>A live, read-only view of the selected tree nodes.</value>
+		public IReadOnlyList<TreeNode> SelectedTreeNodes
 		{
 			get { return treeview.SelectedNodes; }
 		}
