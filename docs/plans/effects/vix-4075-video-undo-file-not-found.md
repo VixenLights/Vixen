@@ -12,7 +12,7 @@ Today, after changing the video of a Video effect, choosing Undo (or Redo) in th
 
 - [x] (2026-12-29) Planning: read VIX-4075 (no comments), the Video effect (`src/Vixen.Modules/Effect/Video/Video.cs`), the property undo action, the effect editor form that records property undo, the Video path editor, the Picture effect's equivalent logic, and the existing Video tests. Root cause confirmed by reading code (see Surprises & Discoveries). No production or test source has been changed by planning.
 - [x] (2026-12-29 13:15 CST) Milestone 1: Minimal JIRA description sync for VIX-4075 (three edits applied; read-back verified; status In Progress, Fix Version empty, no comment).
-- [ ] Milestone 2: Unit tests (test-first) for `Video.ConvertPath`.
+- [x] (2026-12-29) Milestone 2: Unit tests (test-first) for `Video.ConvertPath`. Test build fails only with the expected eight CS0117 errors; see Surprises & Discoveries.
 - [ ] Milestone 3: Production fix in `Video.cs`, inspections, automated and manual validation.
 - [ ] Milestone 4: Final JIRA alignment and validation comment.
 
@@ -36,6 +36,9 @@ Today, after changing the video of a Video effect, choosing Undo (or Redo) in th
 
 - Observation: Changing the file (including via Undo or Redo) re-reads the video's length on the next render and, as a side effect, resets Video Quality to 50.
   Evidence: the setter sets `_getNewVideoInfo = true`; `ProcessMovie()` then calls `GetVideoInformation()`, which sets `VideoQuality = 50` and `VideoLength` from FFmpeg. This is existing behavior for any file change and is not changed by this plan (see Decision Log).
+
+- Observation: Milestone 2 test-first build fails only as expected. `msbuild Vixen.sln -m -restore -t:Vixen_Tests -p:Configuration=Release -p:Platform=x64 -p:PlatformTarget=x64 -v:m` reports exactly eight errors, one per call site, all in `VideoFileNameConversionTests.cs` at lines 22, 36, 50, 64, 77, 78, 83 and 84: `error CS0117: 'Video' does not contain a definition for 'ConvertPath'`.
+  Evidence: build output saved at `C:\Users\jeffu\AppData\Local\Temp\claude\s\164601277115\scratchpad\m2build.txt`. Rider reports the same missing symbol, plus `Ambiguous invocation` errors on `Assert.Equal` at the call sites. These are cascades from the unresolved call and disappear with Milestone 3. Rider also gives one weak hint on the `$"VIX-4075-{Guid.NewGuid():N}"` line (string allocation). It is kept as written in the plan: the string-concatenation rewrite triggers a different hint, and the hint has no effect on the build.
 
 - Observation: `VideoPath` is a `static readonly` copy of `VideoDescriptor.ModulePath` taken when the `Video` type is first used, so tests cannot redirect it by setting `VideoDescriptor.ModulePath`. This is why the fix extracts a pure helper that takes the folder as a parameter.
   Evidence: `private static readonly string VideoPath = VideoDescriptor.ModulePath;` near the top of `Video.cs`.
