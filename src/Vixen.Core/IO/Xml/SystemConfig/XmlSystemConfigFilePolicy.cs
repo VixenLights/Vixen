@@ -159,8 +159,13 @@ namespace Vixen.IO.Xml.SystemConfig
 
 		protected override void ReadVideoEffectOptions()
 		{
-			XElement identityElement = _content.Element(ELEMENT_VIDEO_EFFECT_CACHE_FILE_TYPE);
-			_systemConfig.VideoEffect_CacheFileType = identityElement == null ? "bmp" : identityElement.Value;
+			// A missing or blank element is repaired to the default by the SystemConfig property.
+			string storedValue = _content.Element(ELEMENT_VIDEO_EFFECT_CACHE_FILE_TYPE)?.Value;
+			if (!string.IsNullOrWhiteSpace(storedValue) && !VideoEffectCacheFileTypes.IsSupported(storedValue))
+			{
+				Logging.Warn($"Unsupported Video effect cache file type '{storedValue}' in system config; using '{VideoEffectCacheFileTypes.Default}'.");
+			}
+			_systemConfig.VideoEffect_CacheFileType = storedValue;
 		}
 
 		protected override void ReadElements()

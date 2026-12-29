@@ -16,7 +16,7 @@ After this change a new profile uses `bmp` automatically, existing profiles that
 - [x] (2026-12-29 10:00 -06:00) Confirmed the root cause and the FFmpeg failure mode with the shipped `Release\Output\ffmpeg.exe` (see Surprises & Discoveries). No production or test source has been changed by this planning work.
 - [x] (2026-12-29 10:06 -06:00) Milestone 1: Made the minimal VIX-4072 description update (corrected step 3, added two acceptance criteria, added a short test plan). Status unchanged, no comment added, no repository files changed.
 - [x] (2026-12-29) Milestone 2: Added the failing (test-first) unit tests for cache-type normalization, the `SystemConfig` default, the XML read/write repair, and the cached-frame helper. The test build fails only with the expected missing-member errors (see Surprises & Discoveries).
-- [ ] Milestone 3: Add `VideoEffectCacheFileTypes`, default and normalize the setting in `SystemConfig`, repair blank values on read, and document `VixenSystem.VideoEffect_CacheFileType`.
+- [x] (2026-12-29) Milestone 3: Added `VideoEffectCacheFileTypes`, defaulted and normalized the setting in `SystemConfig`, repaired blank values on read, and documented `VixenSystem.VideoEffect_CacheFileType`. `Vixen.Core` builds (exit 0). Temporarily disabled the three `GetCachedFrames` tests (restored from git afterwards). Filtered run: 25 passed, 0 failed.
 - [ ] Milestone 4: Make the Options dialog combo box a fixed list that always shows the saved value.
 - [ ] Milestone 5: Make the Video effect retry an empty cache folder once and report an error instead of rendering transparent output when no frames exist.
 - [ ] Milestone 6: Manual validation in Windows Sandbox with a blank profile.
@@ -423,7 +423,7 @@ Validation and Acceptance: This is test-first. The build must FAIL, and only wit
 
 STOP HERE for manual review and commit execution before proceeding.
 
-### [ ] Milestone 3: Default and normalize the cache file type in the system configuration
+### [x] Milestone 3: Default and normalize the cache file type in the system configuration
 
 Target Model Tier: Mid-Reasoning
 
