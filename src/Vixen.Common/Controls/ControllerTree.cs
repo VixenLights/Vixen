@@ -110,7 +110,7 @@ namespace Common.Controls
 			try
 			{
 				treeview.Nodes.Clear();
-				treeview.SelectedNodes.Clear();
+				treeview.ClearSelectedNodes();
 
 				foreach (IControllerDevice controller in controllers)
 				{
@@ -168,16 +168,22 @@ namespace Common.Controls
 		}
 
 		/// <summary>
-		/// Add a new controller without rebuilding the entire tree
+		/// Adds a controller to the end of the tree without rebuilding the tree and makes it the only selected node.
 		/// </summary>
-		/// <param name="controller"></param>
+		/// <param name="controller">The controller to add and select.</param>
+		/// <remarks>
+		/// Clears the previous visual and logical selection first, including highlight colors, the focus node,
+		/// the Shift+click anchor, and any selected outputs. Then selects and scrolls to the new controller and
+		/// raises <see cref="ControllerSelectionChanged" />.
+		/// </remarks>
 		public void AddControllerToTree(IControllerDevice controller)
 		{
 			treeview.BeginUpdate();
-			treeview.SelectedNodes.Clear();
+			treeview.ClearSelectedNodes();
 			_topDisplayedNodes.Clear();
 			AddControllerToTree(treeview.Nodes, controller);
 			_selectedControllerIds.Clear();
+			_selectedOutputs.Clear();
 			_selectedControllerIds.Add(controller.Id);
 
 			var treeNode = treeview.Nodes[treeview.Nodes.Count - 1];

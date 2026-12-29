@@ -18,7 +18,7 @@ After this change, adding a controller leaves exactly one highlighted controller
 - [x] (2026-12-29) Identified the root cause in `ControllerTree.AddControllerToTree(IControllerDevice)` and wrote this plan.
 - [x] (2026-12-29) Reviewed the other `treeview.SelectedNodes.Clear()` call sites with the user. Added the test-helper fix to Milestone 2. Left `ElementTree` unchanged. Moved the read-only `SelectedNodes` hardening to VIX-4077.
 - [x] (2026-12-29) Milestone 1: Update the VIX-4033 description with requirements, acceptance criteria, and test plan.
-- [ ] Milestone 2: Fix `AddControllerToTree(IControllerDevice)` and make `PopulateControllerTreeForTests` clear selection the way production does. Build, run the existing ControllerTree tests, and run Rider inspections.
+- [x] (2026-12-29) Milestone 2: Fix `AddControllerToTree(IControllerDevice)` and make `PopulateControllerTreeForTests` clear selection the way production does. Build passed (Vixen_Tests, Release|x64, exit 0, no errors). Filtered ControllerTree and SetupPatchingSimpleOutputOrder tests: 30 passed, 0 failed. Full suite: 1367 passed, 0 failed. Gortex `change` detect/tests/contract ran; contract verdict `warn` (co-change suggests ControllerTreeVirtualizationTests.cs; it already passed). Rider inspections not run (no Rider step was executed in this session).
 - [ ] Milestone 3: Manual validation by the user in Display Setup.
 - [ ] Milestone 4: Reconcile the VIX-4033 description with the final behavior and post the validation comment.
 
@@ -295,7 +295,7 @@ Validation and Acceptance: Fetch VIX-4033 with `mcp__atlassian__getJiraIssue`. C
 STOP HERE for manual review and commit execution before proceeding.
 
 
-### [ ] Milestone 2: Fix add-controller selection clearing
+### [x] Milestone 2: Fix add-controller selection clearing
 
 Target Model Tier: Mid-Reasoning
 
