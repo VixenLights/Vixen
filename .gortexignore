@@ -8,3 +8,21 @@
 *.user
 *.suo
 *.tmp
+
+# Agent scratch & temp folders
+.work/
+
+# Build & MSBuild / WPF temporary artifacts
+bin/
+obj/
+Release/
+Debug/
+packages/
+TestResults/
+*_wpftmp.csproj
+
+# IDE caches
+.vs/
+.idea/
+*.user
+*.suo

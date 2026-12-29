@@ -25,3 +25,5 @@ src/Vixen.Modules/Effect/Liquid/LiquidFunWrapper/x64
 /x64
 FodyWeavers.xsd
 .idea
+.work/
+*_wpftmp.csproj
