@@ -170,7 +170,7 @@ namespace VixenModules.SequenceType.Vixen2x
 			} // for each repeat element
 		} // end AddVixen3ElementToVixen2Channel
 
-		private void ParseNodes(List<TreeNode> nodes)
+		private void ParseNodes(IReadOnlyList<TreeNode> nodes)
 		{
 			foreach (TreeNode node in nodes) {
 				//if we have node nodes assocatied with the node then this is a child node

@@ -157,7 +157,8 @@ namespace VixenModules.Preview.VixenPreview.Shapes
 
 		private void treeElements_ItemDrag(object sender, ItemDragEventArgs e)
 		{
-			treeElements.DoDragDrop(treeElements.SelectedNodes, DragDropEffects.Link);
+			// Drop targets look for List<TreeNode> data, so pass a copy of that exact type.
+			treeElements.DoDragDrop(treeElements.SelectedNodes.ToList(), DragDropEffects.Link);
 		}
 
 		private void listLinkedElements_DragDrop(object sender, DragEventArgs e)

@@ -275,7 +275,6 @@ namespace Common.Controls
 			treeview.Margin = new Padding(4, 3, 4, 3);
 			treeview.Name = "treeview";
 			treeview.SelectedImageIndex = 0;
-			treeview.SelectedNodes = (List<TreeNode>)resources.GetObject("treeview.SelectedNodes");
 			treeview.Size = new Size(233, 461);
 			treeview.TabIndex = 13;
 			treeview.UsingCustomDragCursor = false;

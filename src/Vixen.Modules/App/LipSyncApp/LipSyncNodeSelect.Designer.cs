@@ -28,7 +28,6 @@
 		/// </summary>
 		private void InitializeComponent()
 		{
-			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LipSyncNodeSelect));
 			buttonOk = new Button();
 			buttonCancel = new Button();
 			chosenTargets = new ListBox();
@@ -186,7 +185,6 @@
 			nodeTreeView.DragSourceNodeForeColor = SystemColors.ControlText;
 			nodeTreeView.Location = new Point(3, 3);
 			nodeTreeView.Name = "nodeTreeView";
-			nodeTreeView.SelectedNodes = (List<TreeNode>)resources.GetObject("nodeTreeView.SelectedNodes");
 			nodeTreeView.Size = new Size(260, 389);
 			nodeTreeView.TabIndex = 2;
 			nodeTreeView.UsingCustomDragCursor = false;

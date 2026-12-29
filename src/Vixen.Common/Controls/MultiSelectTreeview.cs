@@ -200,11 +200,21 @@ namespace Common.Controls
 		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public IReadOnlyList<TreeNode> SelectedNodesInSelectionOrder => _rangeSelectionOrder ?? m_SelectedNodes.AsReadOnly();
 
+		/// <summary>
+		/// Gets or sets the selected nodes.
+		/// </summary>
+		/// <value>A live, read-only view of the selected nodes.</value>
+		/// <remarks>
+		/// The returned view cannot be used to modify the selection. Use <see cref="ClearSelectedNodes" />,
+		/// <see cref="AddSelectedNode" />, or the setters of this property and <see cref="SelectedNode" />, which keep
+		/// the highlight colors, focus node, and range-selection anchor in sync. Setting this property replaces the
+		/// current selection; <see langword="null" /> clears it.
+		/// </remarks>
 		[Browsable(false)]
 		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-		public List<TreeNode> SelectedNodes
+		public IReadOnlyList<TreeNode> SelectedNodes
 		{
-			get { return m_SelectedNodes; }
+			get { return m_SelectedNodes.AsReadOnly(); }
 			set
 			{
 				ClearSelectedNodes();
@@ -418,7 +428,8 @@ namespace Common.Controls
 			DrawSelectedNodesAsDragSource();
 
 			// Start drag drop
-			DoDragDrop(SelectedNodes, DragDropEffects.All);
+			// Drop targets look for List<TreeNode> data, so pass a copy of that exact type.
+			DoDragDrop(SelectedNodes.ToList(), DragDropEffects.All);
 		}
 
 		protected override void OnBeforeSelect(TreeViewCancelEventArgs e)
@@ -1309,15 +1320,15 @@ namespace Common.Controls
 	public class DragSourceEventArgs : EventArgs
 	{
 		/// <summary>
-		/// The nodes that were/are being dragged
+		/// Gets or sets the nodes that were or are being dragged.
 		/// </summary>
-		public List<TreeNode> Nodes
+		public IReadOnlyList<TreeNode> Nodes
 		{
 			get { return _nodes; }
 			set { _nodes = value; }
 		}
 
-		private List<TreeNode> _nodes;
+		private IReadOnlyList<TreeNode> _nodes;
 	}
 
 	public class DragStartEventArgs : EventArgs
@@ -1328,15 +1339,15 @@ namespace Common.Controls
 		}
 
 		/// <summary>
-		/// The nodes that were/are being dragged
+		/// Gets or sets the nodes that were or are being dragged.
 		/// </summary>
-		public List<TreeNode> Nodes
+		public IReadOnlyList<TreeNode> Nodes
 		{
 			get { return _nodes; }
 			set { _nodes = value; }
 		}
 
-		private List<TreeNode> _nodes;
+		private IReadOnlyList<TreeNode> _nodes;
 
 		public bool CancelDrag { get; set; }
 	}

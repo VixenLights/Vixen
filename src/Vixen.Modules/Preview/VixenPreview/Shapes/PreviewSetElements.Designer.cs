@@ -165,7 +165,6 @@
 			this.treeElements.Location = new System.Drawing.Point(10, 65);
 			this.treeElements.Margin = new System.Windows.Forms.Padding(5, 3, 5, 3);
 			this.treeElements.Name = "treeElements";
-			this.treeElements.SelectedNodes = ((System.Collections.Generic.List<System.Windows.Forms.TreeNode>)(resources.GetObject("treeElements.SelectedNodes")));
 			this.treeElements.Size = new System.Drawing.Size(275, 396);
 			this.treeElements.TabIndex = 3;
 			this.treeElements.UsingCustomDragCursor = false;
