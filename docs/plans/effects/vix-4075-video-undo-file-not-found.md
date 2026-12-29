@@ -13,7 +13,7 @@ Today, after changing the video of a Video effect, choosing Undo (or Redo) in th
 - [x] (2026-12-29) Planning: read VIX-4075 (no comments), the Video effect (`src/Vixen.Modules/Effect/Video/Video.cs`), the property undo action, the effect editor form that records property undo, the Video path editor, the Picture effect's equivalent logic, and the existing Video tests. Root cause confirmed by reading code (see Surprises & Discoveries). No production or test source has been changed by planning.
 - [x] (2026-12-29 13:15 CST) Milestone 1: Minimal JIRA description sync for VIX-4075 (three edits applied; read-back verified; status In Progress, Fix Version empty, no comment).
 - [x] (2026-12-29) Milestone 2: Unit tests (test-first) for `Video.ConvertPath`. Test build fails only with the expected eight CS0117 errors; see Surprises & Discoveries.
-- [ ] Milestone 3: Production fix in `Video.cs`, inspections, automated and manual validation.
+- [x] (2026-12-29) Milestone 3: Production fix in `Video.cs`, inspections, automated and manual validation. Automated: build succeeded; filtered run 6 passed, 0 failed; full suite 1367 total, 0 failed; Rider shows no errors in `Video.cs` and no warnings on changed lines. Manual: Scenario A passed; Scenario B passed; Scenario C passed using Rotate Video instead of Video Quality, because `Quality` is hidden unless the effect targets locations (`UpdateQualityAttribute`).
 - [ ] Milestone 4: Final JIRA alignment and validation comment.
 
 ## Surprises & Discoveries
@@ -39,6 +39,9 @@ Today, after changing the video of a Video effect, choosing Undo (or Redo) in th
 
 - Observation: Milestone 2 test-first build fails only as expected. `msbuild Vixen.sln -m -restore -t:Vixen_Tests -p:Configuration=Release -p:Platform=x64 -p:PlatformTarget=x64 -v:m` reports exactly eight errors, one per call site, all in `VideoFileNameConversionTests.cs` at lines 22, 36, 50, 64, 77, 78, 83 and 84: `error CS0117: 'Video' does not contain a definition for 'ConvertPath'`.
   Evidence: build output saved at `C:\Users\jeffu\AppData\Local\Temp\claude\s\164601277115\scratchpad\m2build.txt`. Rider reports the same missing symbol, plus `Ambiguous invocation` errors on `Assert.Equal` at the call sites. These are cascades from the unresolved call and disappear with Milestone 3. Rider also gives one weak hint on the `$"VIX-4075-{Guid.NewGuid():N}"` line (string allocation). It is kept as written in the plan: the string-concatenation rewrite triggers a different hint, and the hint has no effect on the build.
+
+- Observation: Gortex `change(operation:"impact")` on `Video.CopyLocal` reported zero direct dependents, but text search shows one caller: the `FileName` setter (`Video.cs`, the `_data.FileName = CopyLocal(value);` line). The graph does not appear to count the property setter as a dependent. The setter is now `ConvertPath(value, VideoPath)`. After the change, `change(operation:"detect")` reports risk HIGH with 6 affected symbols, all in the Video effect and its new tests, because `FileName` is a public property. The contract check returns `warn` for that blast radius only.
+  Evidence: `git diff` on `Video.cs` shows 37 insertions and 3 deletions, all in the planned places.
 
 - Observation: `VideoPath` is a `static readonly` copy of `VideoDescriptor.ModulePath` taken when the `Video` type is first used, so tests cannot redirect it by setting `VideoDescriptor.ModulePath`. This is why the fix extracts a pure helper that takes the folder as a parameter.
   Evidence: `private static readonly string VideoPath = VideoDescriptor.ModulePath;` near the top of `Video.cs`.
@@ -356,6 +359,7 @@ Then build Release (`msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration
       5. Ctrl+Y. Expect: no error dialog; Filename shows second.mp4 and the second video renders.
     Scenario B (originals deleted): repeat A, but delete the VIX-4075 folder after step 3. Expect the same results.
     Scenario C (other properties): change Video Quality, then Ctrl+Z. Expect the previous value returns with no error.
+      Correction (2026-12-29): `Video Quality` is only shown when the effect targets locations (`UpdateQualityAttribute`), so for string targets use another visible property, for example Rotate Video, and expect the same result. Rotate Video was used for this check and passed.
 
 Note: after an Undo or Redo of Filename, Video Quality resets to 50 once the effect re-renders; this is existing behavior for every file change and is not a failure.
 
