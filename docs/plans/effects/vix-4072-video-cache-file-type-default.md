@@ -17,10 +17,10 @@ After this change a new profile uses `bmp` automatically, existing profiles that
 - [x] (2026-12-29 10:06 -06:00) Milestone 1: Made the minimal VIX-4072 description update (corrected step 3, added two acceptance criteria, added a short test plan). Status unchanged, no comment added, no repository files changed.
 - [x] (2026-12-29) Milestone 2: Added the failing (test-first) unit tests for cache-type normalization, the `SystemConfig` default, the XML read/write repair, and the cached-frame helper. The test build fails only with the expected missing-member errors (see Surprises & Discoveries).
 - [x] (2026-12-29) Milestone 3: Added `VideoEffectCacheFileTypes`, defaulted and normalized the setting in `SystemConfig`, repaired blank values on read, and documented `VixenSystem.VideoEffect_CacheFileType`. `Vixen.Core` builds (exit 0). Temporarily disabled the three `GetCachedFrames` tests (restored from git afterwards). Filtered run: 25 passed, 0 failed.
-- [ ] Milestone 4: Make the Options dialog combo box a fixed list that always shows the saved value.
-- [ ] Milestone 5: Make the Video effect retry an empty cache folder once and report an error instead of rendering transparent output when no frames exist.
-- [ ] Milestone 6: Manual validation in Windows Sandbox with a blank profile.
-- [ ] Milestone 7: Final JIRA alignment and validation comment.
+- [x] (2026-12-29) Milestone 4: Made the Options dialog combo box a fixed `DropDownList` populated from `VideoEffectCacheFileTypes.Supported`, selecting the saved value on load and writing the selected item on OK. `Vixen.Application` builds (exit 0). Manual Options-dialog validation is still pending (not run in this session).
+- [x] (2026-12-29) Milestone 5: Added `VideoCacheCleanup.GetCachedFrames` (exact-extension, name-ordered), made the Video effect rebuild an empty cache folder once, and report a zero-frame conversion instead of rendering transparent output. Full `Vixen_Tests` build succeeds and the full suite passes (1361 passed, 0 failed). Full Release Rebuild succeeds. Scenario E (zero-frame error) is pending manual validation in Milestone 6.
+- [x] (2026-12-29) Milestone 6: Manual validation in Windows Sandbox with a blank profile. Scenarios A through E all passed with the expected results: new profile defaults to bmp and renders; png persists across reopen and restart; a blank SystemConfig.xml value is repaired to bmp; an emptied cache folder is rebuilt; a zero-frame conversion shows an error and renders nothing.
+- [x] (2026-12-29) Milestone 7: Final JIRA alignment and validation comment. Description unchanged (no requirement changed since Milestone 1). Added the validation comment (comment id 40709) with a user-facing summary and validation results. Status and Fix Version left unchanged.
 
 ## Surprises & Discoveries
 
@@ -507,7 +507,7 @@ Validation and Acceptance: The filtered run reports 25 passed, 0 failed (14 in `
 
 STOP HERE for manual review and commit execution before proceeding.
 
-### [ ] Milestone 4: Options dialog shows and keeps a supported value
+### [x] Milestone 4: Options dialog shows and keeps a supported value
 
 Target Model Tier: Mid-Reasoning
 
@@ -532,7 +532,7 @@ Validation and Acceptance: The build succeeds with no new warnings in the two fi
 
 STOP HERE for manual review and commit execution before proceeding.
 
-### [ ] Milestone 5: Video effect never renders silently transparent when no frames were cached
+### [x] Milestone 5: Video effect never renders silently transparent when no frames were cached
 
 Target Model Tier: Mid-Reasoning
 
@@ -591,7 +591,7 @@ Review `git status --short` and draft the commit message with the commit-msg ski
 
 STOP HERE for manual review and commit execution before proceeding.
 
-### [ ] Milestone 6: Manual validation in Windows Sandbox with a blank profile
+### [x] Milestone 6: Manual validation in Windows Sandbox with a blank profile
 
 Target Model Tier: Mid-Reasoning
 
@@ -625,7 +625,7 @@ Validation and Acceptance: Scenarios A to E behave as described. Optionally, to 
 
 STOP HERE for manual review and commit execution before proceeding. (Only this plan file changes; commit it with the plan updates if desired, using the commit-msg skill.)
 
-### [ ] Milestone 7: Final JIRA alignment and validation comment
+### [x] Milestone 7: Final JIRA alignment and validation comment
 
 Target Model Tier: Low-Reasoning / Fast
 

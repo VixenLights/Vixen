@@ -148,13 +148,12 @@
 			// 
 			// cmbBoxVideoEffectCacheFileType
 			// 
+			cmbBoxVideoEffectCacheFileType.DropDownStyle = ComboBoxStyle.DropDownList;
 			cmbBoxVideoEffectCacheFileType.FormattingEnabled = true;
-			cmbBoxVideoEffectCacheFileType.Items.AddRange(new object[] { "bmp", "png" });
 			cmbBoxVideoEffectCacheFileType.Location = new Point(99, 28);
 			cmbBoxVideoEffectCacheFileType.Name = "cmbBoxVideoEffectCacheFileType";
 			cmbBoxVideoEffectCacheFileType.Size = new Size(59, 23);
 			cmbBoxVideoEffectCacheFileType.TabIndex = 5;
-			cmbBoxVideoEffectCacheFileType.Text = "bmp";
 			// 
 			// chkBoxClearEffectCacheOnExit
 			// 
