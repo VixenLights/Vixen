@@ -13,3 +13,7 @@
 # Explicitly keep PowerShell scripts as CRLF on local machines
 *.ps1 text eol=crlf
 *.psm1 text eol=crlf
+
+# Bundled FFmpeg (VIX-4074): keep bytes identical to the pinned release hashes
+src/Vixen.Common/ffmpeg/ffmpeg.exe binary
+src/Vixen.Common/ffmpeg/licenses/** -text

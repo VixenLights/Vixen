@@ -22,7 +22,7 @@ A user sees the Video effect behave as before: metadata (duration and resolution
 - [x] (2026-12-29) Analysis. Read VIX-4074 and the VIX-4064 handoff comment. Downloaded the 9.1 manifest and corresponding-source archive and confirmed their published hashes. Listed the archive's `licenses/` folder and hashed every file. Read `src/Vixen.Common/ffmpeg/`, `License.txt`, the installer harvest, and the CI workflows. Recorded the user's decisions: bundle the licence texts, and add a pinned-hash script to CI.
 - [x] (2026-12-29) Milestone 1: JIRA issue specification sync. VIX-4074 description replaced with the Summary, Requirements, Acceptance Criteria and Test Plan; re-read and confirmed. Status (In Progress) and Fix Version (empty) unchanged.
 - [x] (2026-12-29) Milestone 2: Provenance record and verification script. The script fails against the current 7.1 binary (exit 1: ffmpeg.exe mismatch plus 11 missing licence files, 12 failures; same under PowerShell 7 and Windows PowerShell 5.1). JSON parses with 12 files entries.
-- [ ] Milestone 3: Adopt the 9.1 `ffmpeg.exe` and the bundled licence texts. The script passes on the repository copy and on the build output.
+- [x] (2026-12-29) Milestone 3: Adopt the 9.1 `ffmpeg.exe` and the bundled licence texts. The script passes on the repository copy and on the build output.
 - [ ] Milestone 4: Convert `License.txt` to UTF-8 with LF line endings, and make the About dialog show it correctly. Two commits: the About fix, then the encoding-only conversion.
 - [ ] Milestone 5: `License.txt` FFmpeg notice.
 - [ ] Milestone 6: CI gate in `compile_test.yml` and `release_build.yml`.
@@ -560,6 +560,8 @@ Analysis evidence (2026-12-29):
 
     manifest: version 9.1, variant gpl, forkRevision 83c5fd22..., ffmpegRevision 74e43935...,
       inputs: ffmpeg, dav1d (6c7bee68...), zlib (99623ef7...); toolchain GCC 16.2.0, mingw-w64 41eb0423...
+
+Milestone 3 (2026-12-29): release asset hashes matched; `Verify-FFmpeg.ps1` passed (12 OK, exit 0) on the repository copy and on `Release/Output` after a Release build (exit 0, no errors); `Release\Output\licenses\ffmpeg\` holds 11 files; `ffmpeg.exe -version` first line: `ffmpeg version 9.1-vixen Copyright (c) 2000-2026 the FFmpeg developers`.
 
 Fill in during execution: the Milestone 2 failing transcript, the Milestone 3 passing transcripts and `-version` line, the Milestone 4 content check and About results, the Milestone 7 negative-test exits, the installer check, and the manual test table.
 
