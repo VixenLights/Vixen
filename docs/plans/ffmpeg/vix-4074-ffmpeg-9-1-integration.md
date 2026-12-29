@@ -24,9 +24,9 @@ A user sees the Video effect behave as before: metadata (duration and resolution
 - [x] (2026-12-29) Milestone 2: Provenance record and verification script. The script fails against the current 7.1 binary (exit 1: ffmpeg.exe mismatch plus 11 missing licence files, 12 failures; same under PowerShell 7 and Windows PowerShell 5.1). JSON parses with 12 files entries.
 - [x] (2026-12-29) Milestone 3: Adopt the 9.1 `ffmpeg.exe` and the bundled licence texts. The script passes on the repository copy and on the build output.
 - [x] (2026-12-29) Milestone 4: Convert `License.txt` to UTF-8 with LF line endings, and make the About dialog show it correctly (decoded text identical, `-ceq` True; About dialog checked by hand against the old-encoding dev build). Two commits: the About fix, then the encoding-only conversion.
-- [x] (2026-12-29) Milestone 5: `License.txt` FFmpeg notice (20 added lines, none changed; re-run prints "already present - skip").
+- [x] (2026-12-29) Milestone 5: `License.txt` FFmpeg notice (21 added lines, none changed; re-run prints "already present - skip").
 - [x] (2026-12-29) Milestone 6: CI gate in `compile_test.yml` and `release_build.yml` (verify steps before and after the build in each; first CI run pending).
-- [ ] Milestone 7: End-to-end validation: build, script negative tests, installer payload, About dialog, Video effect manual tests.
+- [x] (2026-12-29) Milestone 7: End-to-end validation. Gate negative tests exit 0/1/1/1 as expected; MSI payload passes the script; About dialog and Video effect checked by hand (all codecs in the plan covered); 1333 tests pass, 0 failed.
 - [ ] Milestone 8: JIRA final sync and validation comment.
 
 ## Surprises & Discoveries
@@ -117,7 +117,7 @@ A user sees the Video effect behave as before: metadata (duration and resolution
 
 ## Outcomes & Retrospective
 
-Not started. Fill in at Milestone 7 and Milestone 8.
+Milestone 7 complete (2026-12-29): the pinned-hash gate catches a changed byte, a missing file and an unlisted file; the installer carries the exact bytes; the Video effect and About dialog behave as in the development build. Milestone 8 (JIRA sync) remains.
 
 ## Context and Orientation
 
@@ -563,7 +563,13 @@ Analysis evidence (2026-12-29):
 
 Milestone 3 (2026-12-29): release asset hashes matched; `Verify-FFmpeg.ps1` passed (12 OK, exit 0) on the repository copy and on `Release/Output` after a Release build (exit 0, no errors); `Release\Output\licenses\ffmpeg\` holds 11 files; `ffmpeg.exe -version` first line: `ffmpeg version 9.1-vixen Copyright (c) 2000-2026 the FFmpeg developers`.
 
-Fill in during execution: the Milestone 2 failing transcript, the Milestone 3 passing transcripts and `-version` line, the Milestone 4 content check and About results, the Milestone 7 negative-test exits, the installer check, and the manual test table.
+Milestone 7 (2026-12-29):
+- Negative gate tests on a scratch copy: clean copy exit=0; one flipped byte in ffmpeg.exe FAIL mismatch ffmpeg.exe, exit=1; zlib-LICENSE removed FAIL missing licenses\ffmpeg\zlib-LICENSE, exit=1; extra.txt added FAIL unlisted licenses\ffmpeg\extra.txt, exit=1.
+- Deploy build exit 0, no errors. MSI: Release\Setup\Test\en-US\Vixen-Test-0.0.0-Setup-64bit.msi. Administrative extract (msiexec /a, exit 0) put ffmpeg.exe in PFiles64\Vixen Lights\Vixen Test\; Verify-FFmpeg.ps1 -Root on that folder passed, exit 0. Extracted License.txt: no BOM, 0 CR bytes, FFmpeg section present.
+- Unit tests: 1333 total, 1333 passed, 0 failed, 0 skipped. Not compared with a master run.
+- About dialog (by hand): the FFmpeg section shows line by line, no box characters.
+- Manual Video effect test (by hand, Release build, folder Downloads\sample-video). All of these worked, and all also worked in the latest development build: sample_640x360.avi, sample_960x400_ocean_with_audio.avi, .mov, .mts and .wmv, video.mp4 and video-flac.mp4. The file dialog filter offers only .avi, .mts, .mp4 and .mov; the .wmv file worked when its path was typed in. Also tested by hand, in both the new and the development build, with clips generated from the ocean sample using a separate FFmpeg 9.1 full build (the bundled one has no HEVC, AV1 or VP9 encoders): sample_960x400_hevc.mp4, sample_960x400_hevc.mkv, sample_960x400_vp9.webm, sample_960x400_av1.mp4 and sample_960x400_av1.webm. All worked as expected through duration and resolution, BMP and PNG rendering, start position, rotate, crop and maintain-aspect. The .mkv and .webm files are not offered by the file dialog filter (`VideoPathEditor`), so their paths were typed in.
+- Defect found, not caused by this change (it also occurs in the development build): undoing a file change in the Video effect throws System.IO.FileNotFoundException for 'Release\Output\sample_960x400_ocean_with_audio.mts' (a path under the application folder, not the folder the file came from) from ReflectPropertyDescriptor.SetValue in EffectsPropertyModifiedUndoAction.Undo (EffectsPropertyModifiedUndoAction.cs:line 24). Filed as VIX-4075., the Milestone 3 passing transcripts and `-version` line, the Milestone 4 content check and About results, the Milestone 7 negative-test exits, the installer check, and the manual test table.
 
 ## Interfaces and Dependencies
 
