@@ -21,7 +21,7 @@ A user sees the Video effect behave as before: metadata (duration and resolution
 
 - [x] (2026-12-29) Analysis. Read VIX-4074 and the VIX-4064 handoff comment. Downloaded the 9.1 manifest and corresponding-source archive and confirmed their published hashes. Listed the archive's `licenses/` folder and hashed every file. Read `src/Vixen.Common/ffmpeg/`, `License.txt`, the installer harvest, and the CI workflows. Recorded the user's decisions: bundle the licence texts, and add a pinned-hash script to CI.
 - [x] (2026-12-29) Milestone 1: JIRA issue specification sync. VIX-4074 description replaced with the Summary, Requirements, Acceptance Criteria and Test Plan; re-read and confirmed. Status (In Progress) and Fix Version (empty) unchanged.
-- [ ] Milestone 2: Provenance record and verification script. The script fails against the current 7.1 binary.
+- [x] (2026-12-29) Milestone 2: Provenance record and verification script. The script fails against the current 7.1 binary (exit 1: ffmpeg.exe mismatch plus 11 missing licence files, 12 failures; same under PowerShell 7 and Windows PowerShell 5.1). JSON parses with 12 files entries.
 - [ ] Milestone 3: Adopt the 9.1 `ffmpeg.exe` and the bundled licence texts. The script passes on the repository copy and on the build output.
 - [ ] Milestone 4: Convert `License.txt` to UTF-8 with LF line endings, and make the About dialog show it correctly. Two commits: the About fix, then the encoding-only conversion.
 - [ ] Milestone 5: `License.txt` FFmpeg notice.
