@@ -18,7 +18,7 @@ namespace VixenApplication
 
 		private void AboutVixen_Load(object sender, EventArgs e)
 		{
-			textBoxLicense.Text = File.ReadAllText(Paths.BinaryRootPath + "//License.txt");
+			textBoxLicense.Text = File.ReadAllText(Paths.BinaryRootPath + "//License.txt").ReplaceLineEndings("\r\n");
 		}
 	}
 }
