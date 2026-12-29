@@ -6,10 +6,14 @@
 
 		<ItemGroup>
 		  <None Remove="ffmpeg.exe" />
+		  <None Remove="licenses\**" />
 		</ItemGroup>
 
 		<ItemGroup>
 		  <Content Include="ffmpeg.exe">
+		    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		  </Content>
+		  <Content Include="licenses\ffmpeg\*">
 		    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		  </Content>
 		</ItemGroup>

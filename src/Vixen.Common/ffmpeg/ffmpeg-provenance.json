@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "version": "9.1",
+  "releaseTag": "vixen-ffmpeg-9.1",
+  "releaseUrl": "https://github.com/VixenLights/FFmpeg-Builds/releases/tag/vixen-ffmpeg-9.1",
+  "buildRunUrl": "https://github.com/VixenLights/FFmpeg-Builds/actions/runs/52347707453",
+  "forkRevision": "83c5fd22efc9f3ee2a8fd5ba783a60bdd88dfd53",
+  "ffmpegRevision": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+  "license": "GPL-3.0-or-later",
+  "manifest": {
+    "url": "https://github.com/VixenLights/FFmpeg-Builds/releases/download/vixen-ffmpeg-9.1/ffmpeg-win64-manifest.json",
+    "bytes": 5740,
+    "sha256": "b51d91742edb6e5921ce3d8bf817ac5e5ba017ccf9fba6937e4a19e13095c677"
+  },
+  "correspondingSource": {
+    "url": "https://github.com/VixenLights/FFmpeg-Builds/releases/download/vixen-ffmpeg-9.1/ffmpeg-win64-corresponding-source.tar.xz",
+    "bytes": 137385452,
+    "sha256": "768b6ae3ae00fe1da1c1c8cc15c03971e2b79bc1159e43a43ac9c0858cb42bf8"
+  },
+  "files": [
+    { "path": "ffmpeg.exe", "bytes": 33146368, "sha256": "1e7e2e948977083fae520edce1c712923e421e92c7934cf98b2465cd044e54eb" },
+    { "path": "licenses/ffmpeg/ffmpeg-COPYING.GPLv2", "bytes": 18092, "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643" },
+    { "path": "licenses/ffmpeg/ffmpeg-COPYING.GPLv3", "bytes": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903" },
+    { "path": "licenses/ffmpeg/ffmpeg-COPYING.LGPLv2.1", "bytes": 26517, "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30" },
+    { "path": "licenses/ffmpeg/ffmpeg-COPYING.LGPLv3", "bytes": 7651, "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768" },
+    { "path": "licenses/ffmpeg/ffmpeg-LICENSE.md", "bytes": 4352, "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8" },
+    { "path": "licenses/ffmpeg/dav1d-COPYING", "bytes": 1317, "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5" },
+    { "path": "licenses/ffmpeg/zlib-LICENSE", "bytes": 1002, "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2" },
+    { "path": "licenses/ffmpeg/mingw-w64.tar.xz-COPYING", "bytes": 2326, "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f" },
+    { "path": "licenses/ffmpeg/mingw-w64.tar.xz-mingw-w64-libraries-winpthreads-COPYING", "bytes": 2883, "sha256": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177" },
+    { "path": "licenses/ffmpeg/gcc-16.2.0.tar.xz-gcc-16.2.0-COPYING.RUNTIME", "bytes": 3324, "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74" },
+    { "path": "licenses/ffmpeg/gcc-16.2.0.tar.xz-gcc-16.2.0-COPYING3", "bytes": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903" }
+  ]
+}

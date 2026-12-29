@@ -139,8 +139,16 @@ jobs:
         with:
           msbuild-architecture: x64
       
+      - name: Verify bundled FFmpeg
+        shell: pwsh
+        run: ./Build/Verify-FFmpeg.ps1
+
       - name: Build x64
         run: msbuild Vixen.sln -m -t:restore -t:Rebuild -p:Configuration=Deploy -p:Platform=x64 -p:PlatformTarget=x64 -p:Environment=${{ needs.setup.outputs.environment }} -p:App_Version=${{ needs.setup.outputs.app_version }} -p:Assembly_Version=${{ needs.setup.outputs.version }}
+
+      - name: Verify FFmpeg in build output
+        shell: pwsh
+        run: ./Build/Verify-FFmpeg.ps1 -Root Release/Output
   
       - name: Set installer name in environment
         working-directory: Release\Setup\${{ needs.setup.outputs.environment }}
