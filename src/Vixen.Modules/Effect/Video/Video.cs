@@ -211,6 +211,13 @@ namespace VixenModules.Effect.Video
 			}
 		}
 
+		/// <summary>
+		/// Gets or sets the name of the video file, relative to the Video module data folder.
+		/// </summary>
+		/// <remarks>
+		/// Assigning a full path copies that video into the module data folder and stores its file name.
+		/// Assigning a bare file name, such as the value this property returned earlier, stores it unchanged.
+		/// </remarks>
 		[Value]
 		[ProviderCategory(@"Video Configuration", 2)]
 		[ProviderDisplayName(@"Filename")]
@@ -222,7 +229,7 @@ namespace VixenModules.Effect.Video
 			get { return _data.FileName; }
 			set
 			{
-				_data.FileName = CopyLocal(value);
+				_data.FileName = ConvertPath(value, VideoPath);
 				IsDirty = true;
 				_getNewVideoInfo = true;
 				_processVideo = true;
@@ -545,14 +552,41 @@ namespace VixenModules.Effect.Video
 
 		#endregion
 
-		private string CopyLocal(string path)
+		/// <summary>
+		/// Converts a value assigned to <see cref="FileName"/> into the bare file name the effect stores.
+		/// </summary>
+		/// <param name="path">
+		/// Either a full path chosen by the user, or a bare file name previously stored by the effect,
+		/// for example one restored by Undo or Redo in the sequence editor.
+		/// </param>
+		/// <param name="moduleDataPath">The Video module data folder that holds the effect's copy of each video.</param>
+		/// <returns>
+		/// The bare file name, or <see cref="string.Empty"/> when <paramref name="path"/> is <see langword="null"/> or empty.
+		/// </returns>
+		/// <remarks>
+		/// A rooted path outside <paramref name="moduleDataPath"/> is copied into it, overwriting a file of the same name.
+		/// A bare file name is returned unchanged and nothing is copied, because the video is already in the module data folder.
+		/// </remarks>
+		/// <exception cref="FileNotFoundException"><paramref name="path"/> is rooted and the file does not exist.</exception>
+		internal static string ConvertPath(string? path, string moduleDataPath)
 		{
+			if (string.IsNullOrEmpty(path))
+			{
+				return string.Empty;
+			}
+
+			if (!Path.IsPathRooted(path))
+			{
+				return path;
+			}
+
 			string name = Path.GetFileName(path);
-			string destPathFilename = Path.Combine(VideoPath, name);
+			string destPathFilename = Path.Combine(moduleDataPath, name);
 			if (path != destPathFilename)
 			{
 				File.Copy(path, destPathFilename, true);
 			}
+
 			return name;
 		}
 		
