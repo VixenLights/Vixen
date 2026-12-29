@@ -32,6 +32,27 @@ NShape https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.htmls
 
 ZedGraph https://www.gnu.org/licenses/lgpl-2.1.txt
 
+FFmpeg (ffmpeg.exe)
+
+The Video effect uses ffmpeg.exe, a separate program from the FFmpeg project (https://ffmpeg.org), to read video files. ffmpeg.exe is not part of Vixen and is not covered by the Vixen license above. It is distributed with Vixen as a separate program under the GNU General Public License version 3 (GPLv3), because it was built with the --enable-gpl and --enable-version3 options.
+
+Build: FFmpeg 9.1, release vixen-ffmpeg-9.1, built by the Vixen Team from https://github.com/VixenLights/FFmpeg-Builds at commit 83c5fd22efc9f3ee2a8fd5ba783a60bdd88dfd53 (FFmpeg source revision 74e4393595cf2b5857f0da925c4e0dd74ea306e5).
+Release: https://github.com/VixenLights/FFmpeg-Builds/releases/tag/vixen-ffmpeg-9.1
+ffmpeg.exe SHA-256: 1e7e2e948977083fae520edce1c712923e421e92c7934cf98b2465cd044e54eb (33,146,368 bytes)
+
+Corresponding source: the complete corresponding source code for ffmpeg.exe, with its build scripts, input inventory and offline rebuild instructions, is available at no charge from
+https://github.com/VixenLights/FFmpeg-Builds/releases/download/vixen-ffmpeg-9.1/ffmpeg-win64-corresponding-source.tar.xz
+SHA-256: 768b6ae3ae00fe1da1c1c8cc15c03971e2b79bc1159e43a43ac9c0858cb42bf8
+It will remain available there for as long as Vixen distributes this build.
+
+ffmpeg.exe contains the following components. Their full license texts are installed in the licenses\ffmpeg folder next to Vixen.exe:
+FFmpeg - GNU GPL version 3 (ffmpeg-COPYING.GPLv3; see ffmpeg-LICENSE.md and the other ffmpeg-COPYING files)
+dav1d AV1 decoder - BSD 2-Clause License (dav1d-COPYING)
+zlib - zlib License (zlib-LICENSE)
+mingw-w64 runtime - Zope Public License 2.1 (mingw-w64.tar.xz-COPYING)
+winpthreads - MIT-style license (mingw-w64.tar.xz-mingw-w64-libraries-winpthreads-COPYING)
+GCC runtime library - GNU GPL version 3 with the GCC Runtime Library Exception (gcc-16.2.0.tar.xz-gcc-16.2.0-COPYING.RUNTIME, gcc-16.2.0.tar.xz-gcc-16.2.0-COPYING3)
+
 Some portions of the Effect editor code are based on work that is licensed under the Apache 2.0 license.
 NumericTextBox is derived from NumericalTextBox control licensed under the Apache 2.0 License. 
 
