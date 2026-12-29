@@ -19,8 +19,8 @@ After this change, adding a controller leaves exactly one highlighted controller
 - [x] (2026-12-29) Reviewed the other `treeview.SelectedNodes.Clear()` call sites with the user. Added the test-helper fix to Milestone 2. Left `ElementTree` unchanged. Moved the read-only `SelectedNodes` hardening to VIX-4077.
 - [x] (2026-12-29) Milestone 1: Update the VIX-4033 description with requirements, acceptance criteria, and test plan.
 - [x] (2026-12-29) Milestone 2: Fix `AddControllerToTree(IControllerDevice)` and make `PopulateControllerTreeForTests` clear selection the way production does. Build passed (Vixen_Tests, Release|x64, exit 0, no errors). Filtered ControllerTree and SetupPatchingSimpleOutputOrder tests: 30 passed, 0 failed. Full suite: 1367 passed, 0 failed. Gortex `change` detect/tests/contract ran; contract verdict `warn` (co-change suggests ControllerTreeVirtualizationTests.cs; it already passed). Rider inspections not run (no Rider step was executed in this session).
-- [ ] Milestone 3: Manual validation by the user in Display Setup.
-- [ ] Milestone 4: Reconcile the VIX-4033 description with the final behavior and post the validation comment.
+- [x] (2026-12-29) Milestone 3: Manual validation by the user in Display Setup. User reported all manual steps pass (scenarios 1-8 as written in Validation and Acceptance; per-scenario results were not itemized).
+- [x] (2026-12-29) Milestone 4: Reconcile the VIX-4033 description with the final behavior and post the validation comment. Description needed no change; validation comment posted as comment 40712. The second controller type was not named in the comment.
 
 
 ## Surprises & Discoveries
@@ -72,7 +72,7 @@ After this change, adding a controller leaves exactly one highlighted controller
 ## Outcomes & Retrospective
 
 
-Not started.
+Fix delivered in commit 91101a748 (VIX-4033). Automated: Vixen_Tests build succeeded; ControllerTree and patching-order tests 30/30; full suite 1367/1367. Manual Display Setup validation passed. VIX-4033 validation comment posted (comment 40712). The second controller type used in manual testing was not recorded. The Jira status was left as In Progress. Follow-up VIX-4077 (read-only SelectedNodes) is still open.
 
 
 ## Context and Orientation
@@ -310,7 +310,7 @@ Validation and Acceptance: The build succeeds. The filtered ControllerTree and S
 STOP HERE for manual review and commit execution before proceeding.
 
 
-### [ ] Milestone 3: Manual validation in Display Setup
+### [x] Milestone 3: Manual validation in Display Setup
 
 Target Model Tier: Low-Reasoning / Fast (the user performs the steps; the agent records the results)
 
@@ -325,7 +325,7 @@ Validation and Acceptance: All eight scenarios pass as described.
 STOP HERE for manual review and commit execution before proceeding.
 
 
-### [ ] Milestone 4: JIRA Validation Close-out
+### [x] Milestone 4: JIRA Validation Close-out
 
 Target Model Tier: Low-Reasoning / Fast
 
