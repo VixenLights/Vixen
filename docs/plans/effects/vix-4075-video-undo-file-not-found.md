@@ -14,7 +14,7 @@ Today, after changing the video of a Video effect, choosing Undo (or Redo) in th
 - [x] (2026-12-29 13:15 CST) Milestone 1: Minimal JIRA description sync for VIX-4075 (three edits applied; read-back verified; status In Progress, Fix Version empty, no comment).
 - [x] (2026-12-29) Milestone 2: Unit tests (test-first) for `Video.ConvertPath`. Test build fails only with the expected eight CS0117 errors; see Surprises & Discoveries.
 - [x] (2026-12-29) Milestone 3: Production fix in `Video.cs`, inspections, automated and manual validation. Automated: build succeeded; filtered run 6 passed, 0 failed; full suite 1367 total, 0 failed; Rider shows no errors in `Video.cs` and no warnings on changed lines. Manual: Scenario A passed; Scenario B passed; Scenario C passed using Rotate Video instead of Video Quality, because `Quality` is hidden unless the effect targets locations (`UpdateQualityAttribute`).
-- [ ] Milestone 4: Final JIRA alignment and validation comment.
+- [x] (2026-12-29) Milestone 4: Final JIRA alignment and validation comment. Description left unchanged (no Decision Log entry required an edit); validation comment posted as comment 40711.
 
 ## Surprises & Discoveries
 
@@ -74,7 +74,15 @@ Today, after changing the video of a Video effect, choosing Undo (or Redo) in th
 
 ## Outcomes & Retrospective
 
-Not started. Fill in after Milestone 4.
+Completed 2026-12-29 across four milestones.
+
+- JIRA VIX-4075: the description now matches the plan (Scope bullet 2 and acceptance criterion 3 replaced, Test plan added). A validation comment (40711) was added. Status is still In Progress and Fix Version is empty.
+- Code: `Video.cs` replaces `CopyLocal` with `ConvertPath`. The `FileName` setter accepts a stored bare name and copies only rooted paths. Undo and Redo reuse the copies Vixen already holds.
+- Tests: 6 new `VideoFileNameConversionTests` pass. The full `Vixen.Tests` suite is 1367 total, 0 failed.
+- Manual: Scenarios A and B passed. Scenario C passed using Rotate Video, because Video Quality is hidden for string targets. The plan records this correction.
+- Commits on `VIX-4075`: `b2d78e170` (tests) and `abe743b2f` (fix and plan update). Milestone 4 is not committed yet.
+
+Remaining work: none on the code. Commit the Milestone 4 plan update when you want it.
 
 ## Context and Orientation
 
