@@ -13,7 +13,7 @@ After this change, Orchestra and both Code Pack libraries are gone from the buil
 - [x] (2026-12-30) Read VIX-4079, traced every Orchestra use, read the Orchestra 7.3.0, Orc.Theming 5.4.0, Orc.Wizard 5.2.0 and Catel 6.2.0 sources, and measured the effect of removal in a throwaway program outside the repository.
 - [x] (2026-12-30) Revised the plan: the prompts use a shared WPF dialog instead of the existing WinForms form. Built and tested that dialog outside the repository.
 - [x] (2026-12-30) Milestone 1: Sync the JIRA description. Description set and read back; status (Accepted) and Fix Version (empty) unchanged.
-- [ ] Milestone 2: Add the unit tests for the shared message dialog (expected to fail to compile).
+- [x] (2026-12-30) Milestone 2: Add the unit tests for the shared message dialog. Test build fails only with CS0234 and CS0246 for `Common.WPFCommon.Dialogs` and `MessageDialogViewModel`, as expected.
 - [ ] Milestone 3: Add the shared message dialog and register its service.
 - [ ] Milestone 4: Capture the baseline, then remove Orchestra.
 - [ ] Milestone 5: Validate the build, the installer and the running application.
