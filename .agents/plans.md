@@ -66,7 +66,7 @@ Milestones are narrative, not bureaucracy. If you break the work into milestones
 * When you discover optimizer behavior, performance tradeoffs, unexpected bugs, or inverse/unapply semantics that shaped your approach, capture those observations in the `Surprises & Discoveries` section with short evidence snippets (test output is ideal).
 * If you change course mid-implementation, document why in the `Decision Log` and reflect the implications in `Progress`. Plans are guides for the next contributor as much as checklists for you.
 * At completion of a major task or the full plan, write an `Outcomes & Retrospective` entry summarizing what was achieved, what remains, and lessons learned.
-* Any plan for work associated to a JIRA issue should have an initial milestone to update the JIRA issue description to include the final requirements, acceptance criteria, and test plans.
+* Any plan for work associated to a JIRA issue should have an initial milestone to update the JIRA issue description to include the final requirements, acceptance criteria, and test plans. If the existing JIRA issue is in good structural form, make only the necessary incremental changes to it to ensure it is in line with the plan being created.
 * Any plan for work associated to a JIRA issue should have a final milestone to make any final adjustments to the description to align with requirements, acceptance criteria, or test plan changes and then add a comment with the test and validation results.
 
 # Prototyping milestones and parallel implementations

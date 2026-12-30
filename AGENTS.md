@@ -165,6 +165,8 @@ Available skills:
 
 | Skill | Path | When to use |
 |---|---|---|
+| `analyze-and-plan-issue` | `.agents/skills/analyze-and-plan-issue/SKILL.md` | Analyzing and creating a plan for a solution to a JIRA issue |
+| `revise-active-plan` | `.agents/skills/revise-active-plan/SKILL.md` | Updating an active plan when requirements or needs change |
 | `csharp-docs` | `.agents/skills/csharp-docs/SKILL.md` | Adding or modifying any public or protected C# API |
 | `csharp-async` | `.agents/skills/csharp-async/SKILL.md` | Writing or reviewing async/await C# code |
 | `dotnet-best-practices` | `.agents/skills/dotnet-best-practices/SKILL.md` | Reviewing or writing any C# code |
