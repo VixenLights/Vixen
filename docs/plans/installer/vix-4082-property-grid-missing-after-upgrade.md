@@ -21,7 +21,7 @@ To see it working, install DevBuild-1572 in a sandbox, upgrade it to a build wit
 - [x] (2026-12-30) Agreed with the user to rename the assemblies instead of pinning their version. Prototyped the rename and the unit tests in a scratch copy outside the repository.
 - [x] (2026-12-30) Milestone 1: Synced the JIRA issue description (VIX-4082).
 - [x] (2026-12-30) Milestone 2: Added the failing assembly tests. Result: 8 tests, 7 failed with "Could not load file or assembly 'WpfPropertyGrid'" as expected, 1 passed (KaxamlTheme_LoadsItsResources). Build needed one retry after a stale DiscreteColorPicker intermediate file (CS2001); the retry passed.
-- [ ] Milestone 3: Rename the assemblies.
+- [x] (2026-12-30) Milestone 3: Renamed the assemblies to WpfPropertyGrid and WpfPropertyGrid.Themes, and changed 10 resource paths and the Kaxaml.cs path. Results: old-path grep prints nothing; WpfPropertyGridAssemblyTests 8 of 8 passed; full suite 1375 of 1375 passed. User reported that the Custom Prop Editor and the Singing Faces Lyric Browser work as expected. The user also tested property grid edits in the Custom Prop Editor, and they worked as expected. The Lyric Browser never materializes a property grid, so checklist item 7's vendor-details step has no grid to check. Checklist items 2 to 6 are covered by the Custom Prop Editor report; item 7 is covered only as far as the browser opening.
 - [ ] Milestone 4: Build and inspect the test installers.
 - [ ] Milestone 5: Validate upgrades in the sandbox.
 - [ ] Milestone 6: Final JIRA alignment and validation comment.
