@@ -17,7 +17,7 @@ After this change, Orchestra and both Code Pack libraries are gone from the buil
 - [ ] Milestone 3: Add the shared message dialog and register its service. Automated checks done: Release solution and test project build with no errors; 1383 tests pass (0 failed), including the new dialog tests. Manual check in the running app (Intelligent Fixture wizard, Cancel prompt) is still to do.
 - [x] (2026-12-30) Milestone 4: Capture the baseline, then remove Orchestra. Release rebuild succeeds; 26 files removed (Orchestra.Core, the two Code Pack DLLs, Orc.Controls, Orc.FileSystem, Orc.SystemInfo, with translations), nothing else changed; leftover searches empty; 1 fewer build warning and no new ones. Fixture Wizard screenshots for the baseline were not taken; Milestone 5 covers the manual checks.
 - [x] (2026-12-30) Milestone 5: Validate the build, the installer and the running application. Check 1's log review and check 2's Finish were not confirmed; see Outcomes & Retrospective.
-- [ ] Milestone 6: Final JIRA update.
+- [x] (2026-12-30) Milestone 6: Final JIRA update. VIX-4079 description corrected to add the System.Drawing.Common and System.IO.Ports pins; result comment posted, with startup and wizard Finish marked as not confirmed. VIX-4071 title and description updated to remove Orchestra, with a note that VIX-4079 removed it. Status and Fix Version unchanged on both.
 
 ## Surprises & Discoveries
 
