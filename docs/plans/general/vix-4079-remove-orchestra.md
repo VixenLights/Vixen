@@ -16,7 +16,7 @@ After this change, Orchestra and both Code Pack libraries are gone from the buil
 - [x] (2026-12-30) Milestone 2: Add the unit tests for the shared message dialog. Test build fails only with CS0234 and CS0246 for `Common.WPFCommon.Dialogs` and `MessageDialogViewModel`, as expected.
 - [ ] Milestone 3: Add the shared message dialog and register its service. Automated checks done: Release solution and test project build with no errors; 1383 tests pass (0 failed), including the new dialog tests. Manual check in the running app (Intelligent Fixture wizard, Cancel prompt) is still to do.
 - [x] (2026-12-30) Milestone 4: Capture the baseline, then remove Orchestra. Release rebuild succeeds; 26 files removed (Orchestra.Core, the two Code Pack DLLs, Orc.Controls, Orc.FileSystem, Orc.SystemInfo, with translations), nothing else changed; leftover searches empty; 1 fewer build warning and no new ones. Fixture Wizard screenshots for the baseline were not taken; Milestone 5 covers the manual checks.
-- [ ] Milestone 5: Validate the build, the installer and the running application.
+- [x] (2026-12-30) Milestone 5: Validate the build, the installer and the running application. Check 1's log review and check 2's Finish were not confirmed; see Outcomes & Retrospective.
 - [ ] Milestone 6: Final JIRA update.
 
 ## Surprises & Discoveries
@@ -93,7 +93,30 @@ After this change, Orchestra and both Code Pack libraries are gone from the buil
 
 ## Outcomes & Retrospective
 
-Not started. Complete this section after Milestone 5.
+Milestones 1 to 5 are complete. Milestone 6 (the final JIRA update) is not started.
+
+What was delivered: Orchestra.Core, Microsoft.WindowsAPICodePack.Core and Shell, and the Orc.Controls, Orc.FileSystem and Orc.SystemInfo libraries are gone from the build and the installer. The Fixture Wizard still uses Orc.Wizard and Orc.Theming. Its cancel prompt, the State delete prompts and the xModel import errors now use a shared dark WPF dialog, `MessageDialogView`, behind Catel's `IMessageService`. Closing a Yes/No prompt without choosing returns No.
+
+Evidence:
+
+- Unit tests: 1383 passed, 0 failed, in the Release build, after the final pin change.
+- Installer (Deploy build): 647 files, none matching the removed libraries. The earlier build had 673 files, a drop of 26, which matches the removed DLLs.
+- Manual checks by the user, on the Deploy build: check 3 (cancel, answer Yes, no elements added), check 5 (prompts centered over their windows), checks 6 and 7 (editors readable after the wizard, wait cursor clears after marks import and export).
+- Screenshots compared with the baseline: the prompts and wizard pages match, apart from the layout and size items below. The user accepted the caption "Vixen" (the baseline's "Vixen.Application" was a bug), the xModel error icon, the red validation border, and the rotating page 2 preview.
+
+Not checked by the user: check 1 (startup log with no assembly load errors), and whether check 2's Finish creates the expected fixture. The screenshots show the wizard pages and the Summary page, but nothing confirms that Finish adds the element.
+
+What went wrong and was fixed:
+
+- Removing Orchestra changed which `System.Drawing.Common` copy loaded. Display Setup crashed on the release build. The cause was the 11.0.1 pin, which came from a general update in VIX-4067. It is now 10.0.10, the copy the .NET 10 runtime provides. `System.IO.Ports` was also pinned to 10.0.16 to match the runtime. Removing the reference does not compile, because `FastPixel` needs the `System.Drawing` types.
+- The dialog was initially smaller than the originals. Its minimum width is now 400, its minimum height 160, and the button row margin was adjusted to match.
+
+Lessons:
+
+- Two parallel `Rebuild` runs failed with missing generated files, once with `CS2001` and once with `BG1002`. Both passed on an immediate retry. Future runs should retry once before investigating.
+- Orchestra's loading had been hiding the runtime conflict. Future changes to package references should be tested on the Display Setup path, which reflects over every assembly's types.
+
+Open items: the prompts are not yet centered over the Fixture Wizard itself, which predates this change. Milestone 6 still needs the final JIRA update, which will also suggest updating VIX-4071's description.
 
 ## Context and Orientation
 
@@ -723,7 +746,26 @@ Milestone 5 automated results (2026-12-30, commit `f9645f284`):
 - Deploy x64 `Rebuild`: exit 0, no errors. The installer is written to `Release\Setup\Test\en-US\Vixen-Test-0.0.0-Setup-64bit.msi`, not to `Deploy\Setup` as command 9 assumes. The timestamp matches this build.
 - Installer contents: 647 files, none matching `Orchestra` or `WindowsAPICodePack` or `Orc.Controls`, `Orc.FileSystem` or `Orc.SystemInfo`. The earlier count was 673 with eight unwanted names, so the drop of 26 matches the 26 DLLs removed in Milestone 4.
 
-Manual checks in the running app (plan's Milestone 5, items 1 to 7): not yet run. These need a person to install the Deploy build and follow the steps.
+Manual checks in the running app (plan's Milestone 5, items 1 to 7): screenshots compared, others not yet run.
+
+Candidate screenshots (`C:\Users\jeffu\Documents\Vixen4079\candidate\`, 12 images, same names as the baseline) compared with the baseline, by eye:
+
+- Cancel prompt: the new dark dialog appears. The caption is "Vixen" in the candidate, and "Vixen.Application" in the baseline. The buttons are Yes and No, as before.
+- State delete prompt: the new dark dialog appears, with the same buttons and question icon as the baseline. The caption is "Vixen" in the candidate, and "Delete State Item" in both.
+- xModel import error: the candidate shows a red error icon. The baseline shows none. The caption is "Model import error" in both.
+- Wizard validation message: the message bar is readable in both. The candidate also shows a red error border on the Profile Name field, and the baseline does not.
+- Wizard pages 1, 2 and 8: the layout matches apart from about six pixels of shift, which the plan expects. On page 2, the 3D preview graphic in the "Pan Details" panel looks different (a cyan cone in the baseline, a grey circle with a cyan arc in the candidate). A single frame cannot show whether this is a rendering difference or an animation frame.
+
+The user reviewed these differences and accepted them:
+
+- Caption "Vixen" is correct. The baseline's "Vixen.Application" came from the assembly name, which the old prompts reflected, and was a bug.
+- The xModel error icon is correct.
+- The red validation border on Profile Name is expected. It appears in both builds. The by-eye reading above recorded it as missing from the baseline, and the user's view is taken as the reference.
+- The page 2 preview rotates, as in the baseline.
+
+Manual results from the user: check 3 passes (cancel and answer Yes adds no elements). Check 5 passes: the prompts are centered over their windows. The Fixture Wizard itself is not centered, which predates this change. Checks 6 and 7 pass.
+
+Open item: the new prompts were smaller than the originals. Measured screenshots: the baseline cancel prompt is 401 x 161 pixels, and the candidate is 311 x 116. The state delete prompt is 399 x 163 in the baseline and 309 x 131 in the candidate. The fix in `MessageDialogView.xaml` sets `MinWidth` from 320 to 400, and adds a 16-pixel bottom margin to the button row. The user then reported that the width was close, but the prompts were still shorter than the originals, and the originals had the buttons further to the bottom right. The window also gets `MinHeight="160"`, which matches the baseline's 161-pixel total height, including the title bar. The user then adjusted the button row margin to `0,0,2,2`. With that, the user reports the prompts are now close to the originals in size and button position. This closes the size item.
 
 Record build summaries, file comparisons, test counts and manual results here as work proceeds.
 
