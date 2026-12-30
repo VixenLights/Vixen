@@ -15,11 +15,14 @@ After this change, Orchestra and both Code Pack libraries are gone from the buil
 - [x] (2026-12-30) Milestone 1: Sync the JIRA description. Description set and read back; status (Accepted) and Fix Version (empty) unchanged.
 - [x] (2026-12-30) Milestone 2: Add the unit tests for the shared message dialog. Test build fails only with CS0234 and CS0246 for `Common.WPFCommon.Dialogs` and `MessageDialogViewModel`, as expected.
 - [ ] Milestone 3: Add the shared message dialog and register its service. Automated checks done: Release solution and test project build with no errors; 1383 tests pass (0 failed), including the new dialog tests. Manual check in the running app (Intelligent Fixture wizard, Cancel prompt) is still to do.
-- [ ] Milestone 4: Capture the baseline, then remove Orchestra.
+- [x] (2026-12-30) Milestone 4: Capture the baseline, then remove Orchestra. Release rebuild succeeds; 26 files removed (Orchestra.Core, the two Code Pack DLLs, Orc.Controls, Orc.FileSystem, Orc.SystemInfo, with translations), nothing else changed; leftover searches empty; 1 fewer build warning and no new ones. Fixture Wizard screenshots for the baseline were not taken; Milestone 5 covers the manual checks.
 - [ ] Milestone 5: Validate the build, the installer and the running application.
 - [ ] Milestone 6: Final JIRA update.
 
 ## Surprises & Discoveries
+
+- Observation: the first Release `Rebuild` after the removal failed with `CS2001` errors for generated `.g.cs` files in `FixturePropertyEditor`. The same command succeeded on the next run with no source change.
+  Evidence: the failing log is in the scratchpad as `m4_after_build.log`, and the passing run as `m4_after_build2.log`. It looks like a race in the parallel WPF temp-project build, not a problem from the removal.
 
 - Observation: `ApplyTheme()` has no visible effect at startup. It looks for a theme file inside the assembly that defines the WPF `Application` object. Vixen uses the stock WPF class, so the file is not found and the method returns without adding anything.
   Evidence: a test program that loads the same two resource dictionaries as Vixen resolved 303 resources both with and without Orchestra, and a text comparison of the two lists was identical.
@@ -75,6 +78,10 @@ After this change, Orchestra and both Code Pack libraries are gone from the buil
 - Decision: Do not replace Orchestra's extra exception logging.
   Rationale: Orchestra logs the last few exceptions before a crash. Vixen already has its own unhandled exception handler in `src/Vixen.Application/Program.cs`.
   Date/Author: 2026-12-30, Claude.
+
+- Decision: Use the installed Development build (`C:\Program Files\Vixen Lights\Vixen Development`, commit `451d626df`) as the visual baseline, not a build of commit `2f8ecb600`.
+  Rationale: Commits `451d626df` and `1564bb857` (the branch's starting point) differ only in `AGENTS.md` and `.agents/plans.md`, so the installed build has the same code as the branch at start. Commit `2f8ecb600` already uses the new dialog for the prompts, so it would not show the Orchestra prompts that the baseline has to capture.
+  Date/Author: 2026-12-30, Claude, after confirming with the user.
 
 ## Outcomes & Retrospective
 
@@ -695,6 +702,10 @@ The analysis on 2026-12-30 compiled the dialog, view model and service in a thro
     okcancel-x -> Cancel
 
 Pictures of the dialog showed readable light text on the dark background, wrapped long text, and only the requested buttons. The unit tests in Milestone 2 were also run there: 16 passed, 0 failed. Neither has been run inside Vixen yet. Ownership by a WPF window or WinForms form, and the Escape key, were not exercised.
+
+Baseline screenshots (taken from the installed Development build, see the Decision Log entry): `C:\Users\jeffu\Documents\Vixen4079\baseline\` holds 12 images: `wizard-page-1.png` to `wizard-page-8.png`, `wizard-validation-message.png`, `cancel-prompt.png`, `state-delete-prompt.png` and `xmodel-import-error.png`. Vixen has no light appearance, so there is no light-mode baseline image. The dark captures above are the reference for both Windows app-mode checks in Milestone 5, which confirm that the dark look does not change.
+
+Baseline DLL list, from the pre-removal build: `%TEMP%\vix4079\before.txt` (270 entries). Post-removal list: `%TEMP%\vix4079\after.txt` (244 entries). The installed Development build lists 266 DLLs; the four missing from it are `ModuleInit.dll`, `Obsolete.dll`, `System.Windows.Controls.WpfPropertyGrid.dll` and `System.Windows.Controls.WpfPropertyGrid.Themes.dll`.
 
 Record build summaries, file comparisons, test counts and manual results here as work proceeds.
 

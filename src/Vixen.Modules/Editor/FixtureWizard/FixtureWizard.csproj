@@ -20,7 +20,6 @@
 				<PackageReference Include="ModuleInit.Fody" PrivateAssets="all" />
 				<PackageReference Include="Obsolete.Fody" PrivateAssets="all" />
 				<PackageReference Include="Orc.Wizard" />
-				<PackageReference Include="Orchestra.Core" />
 		</ItemGroup>
 
 		<ItemGroup>
