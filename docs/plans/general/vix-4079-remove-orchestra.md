@@ -21,6 +21,10 @@ After this change, Orchestra and both Code Pack libraries are gone from the buil
 
 ## Surprises & Discoveries
 
+- Observation: the release build from commit `f9645f284` crashes when Display Setup opens. The log reports `System.IO.FileLoadException`: `System.Drawing.Common, Version=11.0.0.0` in `C:\Dev\Vixen-wt1\Release\Output` does not match the assembly reference. The crash happens in `ApplicationServices.GetAllElementTemplates()`, which calls `GetTypes()` on every loaded assembly.
+  Evidence: the file in `Release\Output` is byte-identical to the one in the installed Development build (same SHA-256). Seventy-five assemblies in the output reference `System.Drawing.Common`. The version pin `System.Drawing.Common` 11.0.1 in `Directory.Packages.props` was added by commit `307ef9c7a` (VIX-4067), before this branch started, and this branch does not change it. So the cause is probably a runtime load-order conflict with the .NET 10 shared framework, not a file change.
+  Open question: whether the crash also happens on the installed Development build (commit `451d626df`) or only on builds from this branch. Milestone 5's Display Setup checks cannot pass until this is settled.
+
 - Observation: the first Release `Rebuild` after the removal failed with `CS2001` errors for generated `.g.cs` files in `FixturePropertyEditor`. The same command succeeded on the next run with no source change.
   Evidence: the failing log is in the scratchpad as `m4_after_build.log`, and the passing run as `m4_after_build2.log`. It looks like a race in the parallel WPF temp-project build, not a problem from the removal.
 
@@ -82,6 +86,10 @@ After this change, Orchestra and both Code Pack libraries are gone from the buil
 - Decision: Use the installed Development build (`C:\Program Files\Vixen Lights\Vixen Development`, commit `451d626df`) as the visual baseline, not a build of commit `2f8ecb600`.
   Rationale: Commits `451d626df` and `1564bb857` (the branch's starting point) differ only in `AGENTS.md` and `.agents/plans.md`, so the installed build has the same code as the branch at start. Commit `2f8ecb600` already uses the new dialog for the prompts, so it would not show the Orchestra prompts that the baseline has to capture.
   Date/Author: 2026-12-30, Claude, after confirming with the user.
+
+- Decision: Pin `System.Drawing.Common` to 10.0.10 in `Directory.Packages.props`, instead of 11.0.1.
+  Rationale: The release build crashed in Display Setup with a `FileLoadException` for `System.Drawing.Common` 11.0.0.0. Orchestra.Core, Orc.Controls and Orc.Theming were compiled against 10.0.0.0, and FastPixel against 11.0.0.0. Removing Orchestra changed which copy the runtime loaded, and the 11.0.1 copy then failed to load. Removing the package reference from FastPixel does not compile, because the Windows targeting pack does not supply `System.Drawing`. A 10.0.x pin matches the .NET 10 runtime, and the release build with the pin ran Display Setup without the crash.
+  Date/Author: 2026-12-30, Claude, after the user confirmed the 11.0.1 bump in VIX-4067 had no specific reason.
 
 ## Outcomes & Retrospective
 
@@ -706,6 +714,16 @@ Pictures of the dialog showed readable light text on the dark background, wrappe
 Baseline screenshots (taken from the installed Development build, see the Decision Log entry): `C:\Users\jeffu\Documents\Vixen4079\baseline\` holds 12 images: `wizard-page-1.png` to `wizard-page-8.png`, `wizard-validation-message.png`, `cancel-prompt.png`, `state-delete-prompt.png` and `xmodel-import-error.png`. Vixen has no light appearance, so there is no light-mode baseline image. The dark captures above are the reference for both Windows app-mode checks in Milestone 5, which confirm that the dark look does not change.
 
 Baseline DLL list, from the pre-removal build: `%TEMP%\vix4079\before.txt` (270 entries). Post-removal list: `%TEMP%\vix4079\after.txt` (244 entries). The installed Development build lists 266 DLLs; the four missing from it are `ModuleInit.dll`, `Obsolete.dll`, `System.Windows.Controls.WpfPropertyGrid.dll` and `System.Windows.Controls.WpfPropertyGrid.Themes.dll`.
+
+Milestone 5 automated results (2026-12-30, commit `f9645f284`):
+
+- Test project build (Release x64): exit 0, no errors.
+- Unit tests (Release x64): 1383 total, 1383 passed, 0 failed, 0 skipped.
+- Debug x64 `Rebuild`: exit 0, no errors.
+- Deploy x64 `Rebuild`: exit 0, no errors. The installer is written to `Release\Setup\Test\en-US\Vixen-Test-0.0.0-Setup-64bit.msi`, not to `Deploy\Setup` as command 9 assumes. The timestamp matches this build.
+- Installer contents: 647 files, none matching `Orchestra` or `WindowsAPICodePack` or `Orc.Controls`, `Orc.FileSystem` or `Orc.SystemInfo`. The earlier count was 673 with eight unwanted names, so the drop of 26 matches the 26 DLLs removed in Milestone 4.
+
+Manual checks in the running app (plan's Milestone 5, items 1 to 7): not yet run. These need a person to install the Deploy build and follow the steps.
 
 Record build summaries, file comparisons, test counts and manual results here as work proceeds.
 
