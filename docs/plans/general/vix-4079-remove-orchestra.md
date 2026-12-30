@@ -14,7 +14,7 @@ After this change, Orchestra and both Code Pack libraries are gone from the buil
 - [x] (2026-12-30) Revised the plan: the prompts use a shared WPF dialog instead of the existing WinForms form. Built and tested that dialog outside the repository.
 - [x] (2026-12-30) Milestone 1: Sync the JIRA description. Description set and read back; status (Accepted) and Fix Version (empty) unchanged.
 - [x] (2026-12-30) Milestone 2: Add the unit tests for the shared message dialog. Test build fails only with CS0234 and CS0246 for `Common.WPFCommon.Dialogs` and `MessageDialogViewModel`, as expected.
-- [ ] Milestone 3: Add the shared message dialog and register its service.
+- [ ] Milestone 3: Add the shared message dialog and register its service. Automated checks done: Release solution and test project build with no errors; 1383 tests pass (0 failed), including the new dialog tests. Manual check in the running app (Intelligent Fixture wizard, Cancel prompt) is still to do.
 - [ ] Milestone 4: Capture the baseline, then remove Orchestra.
 - [ ] Milestone 5: Validate the build, the installer and the running application.
 - [ ] Milestone 6: Final JIRA update.

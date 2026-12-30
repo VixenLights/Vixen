@@ -469,7 +469,8 @@ namespace VixenApplication
 		{
 			var serviceLocator = ServiceLocator.Default;
 			serviceLocator.RegisterType<IDownloadService, DownloadService>(); 
-			serviceLocator.RegisterType<IMessageBoxService, MessageBoxService>(); 
+			serviceLocator.RegisterType<IMessageBoxService, MessageBoxService>();
+			serviceLocator.RegisterType<Catel.Services.IMessageService, ThemedMessageService>();
 		}
 
 		private async void VixenApplication_Shown(object sender, EventArgs e)
