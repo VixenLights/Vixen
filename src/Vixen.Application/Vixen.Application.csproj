@@ -31,7 +31,7 @@
 				<PackageReference Include="Catel.Core" />
 				<PackageReference Include="Newtonsoft.Json" />
 				<PackageReference Include="NLog" />
-				<PackageReference Include="Orchestra.Core" />
+				<PackageReference Include="Orc.Wizard" />
 		</ItemGroup>
 
 		<ItemGroup>

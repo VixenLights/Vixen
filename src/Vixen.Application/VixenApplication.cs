@@ -7,7 +7,6 @@ using NLog;
 using System.Diagnostics;
 using System.Runtime;
 using System.Windows;
-using Orchestra;
 using Vixen.Module.Editor;
 using Vixen.Module.SequenceType;
 using Vixen.Services;
@@ -85,9 +84,6 @@ namespace VixenApplication
 
 				WPFApplication.Current.Resources.MergedDictionaries.Add(dictOrc);
 				WPFApplication.Current.Resources.MergedDictionaries.Add(dict);
-
-				// Applies Orc Theme; This call makes the InfoBarMessageControl header bar readable in a dark theme
-				WPFApplication.Current.ApplyTheme();
 
 			}
 			else
@@ -469,7 +465,8 @@ namespace VixenApplication
 		{
 			var serviceLocator = ServiceLocator.Default;
 			serviceLocator.RegisterType<IDownloadService, DownloadService>(); 
-			serviceLocator.RegisterType<IMessageBoxService, MessageBoxService>(); 
+			serviceLocator.RegisterType<IMessageBoxService, MessageBoxService>();
+			serviceLocator.RegisterType<Catel.Services.IMessageService, ThemedMessageService>();
 		}
 
 		private async void VixenApplication_Shown(object sender, EventArgs e)
