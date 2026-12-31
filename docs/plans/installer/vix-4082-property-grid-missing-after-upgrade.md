@@ -24,7 +24,7 @@ To see it working, install DevBuild-1572 in a sandbox, upgrade it to a build wit
 - [x] (2026-12-30) Milestone 3: Renamed the assemblies to WpfPropertyGrid and WpfPropertyGrid.Themes, and changed 10 resource paths and the Kaxaml.cs path. Results: old-path grep prints nothing; WpfPropertyGridAssemblyTests 8 of 8 passed; full suite 1375 of 1375 passed. User reported that the Custom Prop Editor and the Singing Faces Lyric Browser work as expected. The user also tested property grid edits in the Custom Prop Editor, and they worked as expected. The Lyric Browser never materializes a property grid, so checklist item 7's vendor-details step has no grid to check. Checklist items 2 to 6 are covered by the Custom Prop Editor report; item 7 is covered only as far as the browser opening.
 - [x] (2026-12-30) Milestone 4: Built and inspected the test installers. Built Development 0.0.9001 and 0.0.9002 and Production 3.14.0 with the Deploy configuration. Each output had WpfPropertyGrid.dll and WpfPropertyGrid.Themes.dll at its build version (0.0.9001.0, 0.0.9002.0, 3.14.9001.0) and no System.Windows.Controls.WpfPropertyGrid files. Setups, manifests and Check-Upgrade.ps1 are in %USERPROFILE%\VixenEvidence\vix-4082. The used output folder is at Release.before-vix-4082, untracked and not to be committed.
 - [x] Milestone 5: Validate upgrades in the sandbox. Completed 2026-12-31: Scenario A passes with the 0.0.9004 parallel build, and Scenarios B, C (retest) and D passed earlier.
-- [ ] Milestone 6: Final JIRA alignment and validation comment.
+- [x] Milestone 6: Final JIRA alignment and validation comment. Comment 40715 posted on VIX-4082 on 2026-12-31. Status and Fix Version unchanged. VIX-4083 linked as Relates.
 
 ## Surprises & Discoveries
 
@@ -85,7 +85,11 @@ To see it working, install DevBuild-1572 in a sandbox, upgrade it to a build wit
 
 ## Outcomes & Retrospective
 
-Not started. Complete this section after Milestone 6.
+The fix is complete for the property grid. The two assemblies are renamed to WpfPropertyGrid and WpfPropertyGrid.Themes, so upgrades no longer drop them. The new assembly tests fail before the rename and pass after it. The full unit suite passed 1375 of 1375.
+
+Sandbox upgrades passed: DevBuild-1584 to the fixed 0.0.9004 build installed every file, DevBuild-1572 to the fixed 0.0.9001 build replaced both property grid DLLs and removed the old files, production 3.13u4 to 3.14.0 kept saved custom props unchanged, and a clean install and uninstall left no files behind.
+
+Not in scope and tracked separately: some Vixen program files are built with version 0.0.0.0, including the LiquidFun effect wrapper. That is VIX-4083, and it must be fixed before a version check is added to the installer. The installer policy is unchanged, because CI builds into a clean folder. The cause of the earlier local 0.0.0.0 builds is not identified.
 
 ## Context and Orientation
 
