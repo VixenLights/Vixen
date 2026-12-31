@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 		<PropertyGroup>
 				<RootNamespace>System.Windows.Controls.WpfPropertyGrid</RootNamespace>
-				<AssemblyName>System.Windows.Controls.WpfPropertyGrid</AssemblyName>
+				<!-- Do not rename back to System.Windows.Controls.WpfPropertyGrid; upgrades would drop the DLL. (VIX-4082) -->
+				<AssemblyName>WpfPropertyGrid</AssemblyName>
 				<AssemblyTitle>WPF PropertyGrid</AssemblyTitle>
 				<Product>WPF PropertyGrid</Product>
 				<Description>WPF PropertyGrid Control</Description>

@@ -84,7 +84,7 @@
                        Height="15" 
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
-                       Source="/System.Windows.Controls.WpfPropertyGrid;component/Themes/Images/search.png" />
+                       Source="/WpfPropertyGrid;component/Themes/Images/search.png" />
               </Border>
             </Grid>
           </Border>
@@ -105,7 +105,7 @@
               </MultiTrigger.Conditions>
               <Setter Property="Source"
                       TargetName="SearchIcon"
-                      Value="/System.Windows.Controls.WpfPropertyGrid;component/Themes/Images/clear.png" />
+                      Value="/WpfPropertyGrid;component/Themes/Images/clear.png" />
             </MultiTrigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
